@@ -587,6 +587,22 @@ for(const [lang,entries] of Object.entries(popupTranslations)){
  Object.assign(languageText[lang],entries);
 }
 
+// Language coverage for the header controls and appearance settings.
+// These entries are shared by every section because the same translator
+// processes visible text, option labels, placeholders and accessibility labels.
+Object.assign(languageText.om,{
+ 'Choose language':'Afaan filadhu','Choose background':'Bifa duubbee filadhu','Black':'Gurraacha','White':'Adii','Dark':'Dukkana','Light':'Ifa','Theme':'Bifa','Appearance':'Mul’ata'
+});
+Object.assign(languageText.am,{
+ 'Choose language':'ቋንቋ ይምረጡ','Choose background':'የጀርባ ቀለም ይምረጡ','Black':'ጥቁር','White':'ነጭ','Dark':'ጨለማ','Light':'ብርሃን','Theme':'ገጽታ','Appearance':'መልክ'
+});
+Object.assign(languageText.so,{
+ 'Choose language':'Dooro luqadda','Choose background':'Dooro muuqaalka asalka','Black':'Madow','White':'Caddaan','Dark':'Mugdi','Light':'Iftiin','Theme':'Muuqaal','Appearance':'Qaab muuqaal'
+});
+Object.assign(languageText.aa,{
+ 'Choose language':'Af doorit','Choose background':'Background doorit','Black':'Kara','White':'Cad','Dark':'Mado','Light':'Ifa','Theme':'Muuqaal','Appearance':'Muuqaal'
+});
+
 // Build the reverse translation lookup once. Rebuilding it for every text
 // node made newly opened payment screens unnecessarily expensive on phones.
 const englishByTranslation=new Map();
