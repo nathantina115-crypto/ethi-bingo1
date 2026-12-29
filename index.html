@@ -789,15 +789,29 @@ renderRulePatterns();
  if(!window.supabase){message.textContent='Account service could not load. Check your internet connection and reload.';return;}
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  let mode='login';
+ let serverCheckedUserId=null;
+ async function connectBingoServer(user){
+  if(!user||!user.id||serverCheckedUserId===user.id)return;
+  serverCheckedUserId=user.id;
+  const {data,error}=await client.functions.invoke('bingo-server',{body:{}});
+  if(error){
+   serverCheckedUserId=null;
+   console.warn('Bingo server connection check failed:',error.message);
+   return;
+  }
+  console.info('Bingo server connection check:',data);
+ }
  function setMode(next){mode=next;const reg=mode==='register';loginTab.classList.toggle('active',!reg);registerTab.classList.toggle('active',reg);confirmWrap.classList.toggle('hidden',!reg);confirmInput.required=reg;passInput.autocomplete=reg?'new-password':'current-password';submit.textContent=reg?'Create Account':'Log In';message.textContent='';}
  function normalizePhone(value){let v=value.trim().replace(/[\s()-]/g,'');if(/^09\d{8}$/.test(v))v='+251'+v.slice(1);else if(/^9\d{8}$/.test(v))v='+251'+v;return v;}
  function enterGame(user){
   gate.classList.add('hidden');
+  connectBingoServer(user).catch(err=>console.warn('Bingo server connection check failed:',err));
   const playerPhone=(user.user_metadata&&user.user_metadata.phone)||user.phone||'Player';
   const p=document.querySelector('#profileTab .stat-grid .stat strong');if(p)p.textContent=playerPhone;
   const id=document.querySelector('#profileTab .stat-grid .stat:nth-child(2) strong');if(id)id.textContent=(user.id||'').slice(0,8).toUpperCase();
  }
  async function performLogout(){
+  serverCheckedUserId=null;
   const out=document.getElementById('ethiLogout');
   if(out){out.disabled=true;out.textContent='Logging out…';}
   try{
