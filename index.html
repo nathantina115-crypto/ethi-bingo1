@@ -686,13 +686,13 @@ renderRulePatterns();
 <script>
 /* Safe persistence layer: keeps the original Ehio Bingo interface and game logic intact. */
 (function(){
- const KEY='ehioBingoAppState_v6';
+ const KEY='ehioBingoAppState_v7';
  const $id=id=>document.getElementById(id);
  function visibleScreen(){const el=[...document.querySelectorAll('.screen')].find(x=>!x.classList.contains('hidden'));return el?el.id:'home'}
  function snapshot(){
   try{
    saveCurrentRoomGame();
-   const state={version:5,at:Date.now(),screen:visibleScreen(),section:localStorage.getItem('ehioBingoLastSection')||'gameTab',
+   const state={version:6,at:Date.now(),screen:visibleScreen(),section:localStorage.getItem('ehioBingoLastSection')||'gameTab',
     balance,bonusCoins,totalCoinConversions,referralCount,gameCoinAwarded,
     room:room?{id:room.id,name:room.name,stake:room.stake}:null,
     cardNo,pendingCardNo,selectedCardNos:[...selectedCardNos],timer,roomCountdown,
@@ -704,7 +704,7 @@ renderRulePatterns();
  }
  function restore(){
   let s;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){show('home');return}
-  if(!s||s.version!==5){balance=0;updateBalance();show('home');return}
+  if(!s||s.version!==6){balance=0;updateBalance();show('home');return}
   try{
    const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
    const isRefresh=!!nav&&nav.type==='reload';
@@ -821,8 +821,14 @@ renderRulePatterns();
   show('home');
   if(out){out.disabled=false;out.textContent='Log Out';}
  }
- const logoutButton=document.getElementById('ethiLogout');
- if(logoutButton){logoutButton.type='button';logoutButton.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();performLogout();});}
+ // Delegate the click from the document so logout still works if the Profile panel is re-rendered or cloned.
+ document.addEventListener('click',event=>{
+  const logoutButton=event.target&&event.target.closest?event.target.closest('#ethiLogout'):null;
+  if(!logoutButton)return;
+  event.preventDefault();event.stopPropagation();
+  if(logoutButton.disabled)return;
+  performLogout();
+ },true);
  loginTab.addEventListener('click',()=>setMode('login'));registerTab.addEventListener('click',()=>setMode('register'));
  form.addEventListener('submit',async e=>{e.preventDefault();message.textContent='';const phone=normalizePhone(phoneInput.value);const password=passInput.value;
   if(!/^\+251[79]\d{8}$/.test(phone)){message.textContent='Enter an Ethiopian phone number, for example 09XXXXXXXX or +2519XXXXXXXX.';return;}
