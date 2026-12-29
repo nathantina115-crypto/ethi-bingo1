@@ -116,7 +116,7 @@ begin
     from jsonb_array_elements(r.called_numbers) v;
   -- Validate any complete row, column, diagonal, inner corners, or outer corners.
   for i in 0..4 loop
-    if (select bool_and(x='FREE' or (x#>>'{}')::integer=any(marked))
+    if (select bool_and(x#>>'{}'='FREE' or (x#>>'{}')::integer=any(marked))
       from jsonb_array_elements(g->i) x) then won:=true; end if;
     if (select bool_and(x='FREE' or (x#>>'{}')::integer=any(marked))
       from (select g->0->i x union all select g->1->i union all select g->2->i union all select g->3->i union all select g->4->i) q) then won:=true; end if;
@@ -131,6 +131,16 @@ begin
       (g->2->2='"FREE"'::jsonb or (g->2->2#>>'{}')::integer=any(marked)) and
       (g->3->1='"FREE"'::jsonb or (g->3->1#>>'{}')::integer=any(marked)) and
       (g->4->0='"FREE"'::jsonb or (g->4->0#>>'{}')::integer=any(marked))) then won:=true; end if;
+  -- Four inner corners: positions (1,1), (1,3), (3,1), (3,3).
+  if ((g->1->1#>>'{}'='FREE' or (g->1->1#>>'{}')::integer=any(marked)) and
+      (g->1->3#>>'{}'='FREE' or (g->1->3#>>'{}')::integer=any(marked)) and
+      (g->3->1#>>'{}'='FREE' or (g->3->1#>>'{}')::integer=any(marked)) and
+      (g->3->3#>>'{}'='FREE' or (g->3->3#>>'{}')::integer=any(marked))) then won:=true; end if;
+  -- Four outer corners.
+  if ((g->0->0#>>'{}'='FREE' or (g->0->0#>>'{}')::integer=any(marked)) and
+      (g->0->4#>>'{}'='FREE' or (g->0->4#>>'{}')::integer=any(marked)) and
+      (g->4->0#>>'{}'='FREE' or (g->4->0#>>'{}')::integer=any(marked)) and
+      (g->4->4#>>'{}'='FREE' or (g->4->4#>>'{}')::integer=any(marked))) then won:=true; end if;
   if won then
     update public.miniapp_bingo_rooms set status='finished',
       winners=winners||jsonb_build_array(jsonb_build_object('user_id',p_user,'card_number',p_card_number)),
