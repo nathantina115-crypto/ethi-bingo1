@@ -1,0 +1,4 @@
+project_id = "trwjtlgssaqnatzhfzcf"
+
+[functions.bingo-server]
+verify_jwt = false
