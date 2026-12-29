@@ -792,8 +792,17 @@ renderRulePatterns();
  let serverCheckedUserId=null;
  async function connectBingoServer(user){
   if(!user||!user.id||serverCheckedUserId===user.id)return;
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  const accessToken=sessionData&&sessionData.session&&sessionData.session.access_token;
+  if(sessionError||!accessToken){
+   console.warn('Bingo server connection check skipped: no active access token.');
+   return;
+  }
   serverCheckedUserId=user.id;
-  const {data,error}=await client.functions.invoke('bingo-server',{body:{}});
+  const {data,error}=await client.functions.invoke('bingo-server',{
+   body:{},
+   headers:{Authorization:'Bearer '+accessToken}
+  });
   if(error){
    serverCheckedUserId=null;
    console.warn('Bingo server connection check failed:',error.message);
