@@ -27,6 +27,9 @@ Deno.serve(async (req) => {
 
   let input: { action?: string; room_id?: number; cards?: unknown; card_number?: number };
   try { input = await req.json(); } catch { return reply({ error: "Invalid JSON body" }, 400); }
+  // The existing app performs an authenticated connection check with an empty body.
+  if (!input.action) return reply({ success: true, message: "Bingo server authenticated", user_id: auth.user.id });
+
   const room = Number(input.room_id);
   if (!Number.isInteger(room) || room < 1 || room > 8) return reply({ error: "Choose a room from 1 to 8" }, 400);
 
