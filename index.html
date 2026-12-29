@@ -216,6 +216,8 @@ function restoreRoomGame(r){
 }
 const $=id=>document.getElementById(id);
 function renderRulePatterns(){document.querySelectorAll('.rule-grid').forEach(grid=>{grid.replaceChildren();const type=grid.dataset.pattern;for(let r=0;r<5;r++)for(let c=0;c<5;c++){const cell=document.createElement('span');const active=type==='horizontal'?r===2:type==='vertical'?c===2:type==='diagonal'?r===c:type==='diagonal-reverse'?r+c===4:type==='inner'?((r===1||r===3)&&(c===1||c===3)):((r===0||r===4)&&(c===0||c===4));if(active)cell.classList.add('active');grid.appendChild(cell)}})}
+// Populate the hidden Rules template before it is copied into the visible section.
+renderRulePatterns();
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');const balanceDisplay=$('balance');if(balanceDisplay)balanceDisplay.style.display=id==='home'?'':'none';const nav=$('mainNavigation');const showMainNav=(id==='home'||id==='sectionScreen');if(nav){nav.classList.toggle('hidden',!showMainNav);if(showMainNav){nav.style.setProperty('display','grid','important');nav.style.setProperty('visibility','visible','important');nav.style.setProperty('opacity','1','important');}else{nav.style.setProperty('display','none','important');nav.style.setProperty('visibility','hidden','important');nav.style.setProperty('opacity','0','important');}}document.body.style.paddingBottom=showMainNav?'calc(72px + env(safe-area-inset-bottom))':'env(safe-area-inset-bottom)';scrollTo(0,0)}
 function updateBalance(){$('balance').textContent='ETB '+balance.toFixed(2);if($('walletBalance'))$('walletBalance').textContent='ETB '+balance.toFixed(2)}
@@ -355,6 +357,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
  if(b.dataset.tab==='bonusTab')renderBonus();
  $('sectionTitle').textContent=sectionNames[b.dataset.tab];
  $('sectionContent').innerHTML=$(b.dataset.tab).innerHTML;
+ if(b.dataset.tab==='rulesTab')renderRulePatterns();
  show('sectionScreen');
  // Translate the newly copied section immediately, without waiting for the
  // MutationObserver or for the player to navigate away and return.
