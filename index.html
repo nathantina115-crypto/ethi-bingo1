@@ -127,7 +127,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 })();
 </script>
 </head><body>
-<header><div class="brand">🎯 Ethi-Bingo</div><div style="display:flex;align-items:center;gap:8px"><label for="languageSelect" style="font-size:11px;color:#cbd8ef">🌐</label><select id="languageSelect" aria-label="Choose language" style="max-width:112px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">አማርኛ</option><option value="aa">Qafar af</option><option value="so">Soomaali</option></select><label for="themeSelect" style="font-size:11px;color:#cbd8ef">◐</label><select id="themeSelect" aria-label="Choose background" style="max-width:92px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="dark">Black</option><option value="light">White</option></select><div class="balance" id="balance">ETB 0.00</div></div></header>
+<header><div class="brand">🎯 Ethi-Bingo</div><div style="display:flex;align-items:center;gap:8px"><label for="languageSelect" style="font-size:11px;color:#cbd8ef">🌐</label><select id="languageSelect" onchange="window.__ethiBingoSetLanguage&&window.__ethiBingoSetLanguage(this.value)" aria-label="Choose language" style="max-width:112px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">አማርኛ</option><option value="aa">Qafar af</option><option value="so">Soomaali</option></select><label for="themeSelect" style="font-size:11px;color:#cbd8ef">◐</label><select id="themeSelect" aria-label="Choose background" style="max-width:92px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="dark">Black</option><option value="light">White</option></select><div class="balance" id="balance">ETB 0.00</div></div></header>
 <main>
 <section id="home" class="screen"><div id="rooms" class="rooms"></div>
 <div id="gameTab" class="tab-panel active"></div>
@@ -674,14 +674,16 @@ window.__ethiBingoTranslatePage=translatePage;
 const languageSelect=$('languageSelect');
 let activeLanguage='en';
 try{activeLanguage=localStorage.getItem('ehioBingoLanguage')||'en'}catch(e){}
+window.__ethiBingoSetLanguage=function(lang){
+ activeLanguage=languageText[lang]?lang:'en';
+ try{localStorage.setItem('ehioBingoLanguage',activeLanguage)}catch(e){}
+ if(languageSelect&&languageSelect.value!==activeLanguage)languageSelect.value=activeLanguage;
+ translatePage(activeLanguage,document.body);
+ if(window.updateBonusTranslations)window.updateBonusTranslations();
+};
 if(languageSelect){
- languageSelect.value=activeLanguage;
- languageSelect.addEventListener('change',()=>{
-  activeLanguage=languageSelect.value;
-  try{localStorage.setItem('ehioBingoLanguage',activeLanguage)}catch(e){}
-  translatePage(activeLanguage);
-  if(window.updateBonusTranslations)window.updateBonusTranslations();
- });
+ languageSelect.value=languageText[activeLanguage]?activeLanguage:'en';
+ languageSelect.onchange=function(){window.__ethiBingoSetLanguage(this.value);};
 }
 // Background appearance selector: Black (dark) or White (light), remembered on this device.
 const themeSelect=$('themeSelect');
@@ -881,7 +883,7 @@ renderRulePatterns();
     const language=byId('languageSelect'),theme=byId('themeSelect');
     try{if(language)language.value=localStorage.getItem('ehioBingoLanguage')||'en'}catch(e){}
     try{if(theme)theme.value=localStorage.getItem('ehioBingoTheme')==='light'?'light':'dark'}catch(e){}
-    if(language){language.removeEventListener('change',applyLanguage);language.addEventListener('change',applyLanguage);}
+    // Language changes are handled by the canonical selector handler above.
     if(theme){theme.removeEventListener('change',applyTheme);theme.addEventListener('change',applyTheme);}
     applyTheme();applyLanguage();paintPatterns(document);
     document.querySelectorAll('[data-tab]').forEach(btn=>{
