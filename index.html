@@ -1043,4 +1043,50 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_LANGUAGE_BRIDGE_V5: route the selector directly to the app's own translation function. */
+(function(){
+ function applySelectedLanguage(){
+  const select=document.getElementById('languageSelect');
+  if(!select)return;
+  const lang=select.value||'en';
+  try{localStorage.setItem('ehioBingoLanguage',lang)}catch(e){}
+  // The original app exposes this function from the script that owns its
+  // translation dictionaries and original-text tracking.
+  if(typeof window.__ethiBingoTranslatePage==='function'){
+   window.__ethiBingoTranslatePage(lang,document.body);
+  }
+  // Also translate the title and the current copied section after its render.
+  const title=document.getElementById('sectionTitle');
+  if(title&&typeof window.__ethiBingoTranslatePage==='function'){
+   window.__ethiBingoTranslatePage(lang,title);
+  }
+  const content=document.getElementById('sectionContent');
+  if(content&&typeof window.__ethiBingoTranslatePage==='function'){
+   window.__ethiBingoTranslatePage(lang,content);
+  }
+  document.documentElement.lang=lang;
+ }
+ function bind(){
+  const select=document.getElementById('languageSelect');
+  if(!select)return;
+  select.addEventListener('change',function(){
+   applySelectedLanguage();
+   setTimeout(applySelectedLanguage,50);
+   setTimeout(applySelectedLanguage,250);
+  });
+  applySelectedLanguage();
+  document.addEventListener('click',function(e){
+   if(e.target.closest('[data-tab],#sectionBack,#sectionBack')) {
+    setTimeout(applySelectedLanguage,0);
+    setTimeout(applySelectedLanguage,100);
+   }
+  },true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});
+ else bind();
+})();
+</script>
+
 </body></html>
