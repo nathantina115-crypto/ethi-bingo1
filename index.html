@@ -893,4 +893,34 @@ renderRulePatterns();
 
 
 
+
+<script>
+<!-- ETHIBINGO_LANGUAGE_REFRESH_BRIDGE_V6 -->
+(function(){
+ const select=document.getElementById('languageSelect');
+ if(!select)return;
+ function refreshAll(){
+  const lang=select.value||'en';
+  try{localStorage.setItem('ehioBingoLanguage',lang)}catch(e){}
+  if(typeof window.__ethiBingoTranslatePage==='function'){
+   window.__ethiBingoTranslatePage(lang,document.body);
+   const content=document.getElementById('sectionContent');
+   if(content)window.__ethiBingoTranslatePage(lang,content);
+   const title=document.getElementById('sectionTitle');
+   if(title)window.__ethiBingoTranslatePage(lang,title);
+  }
+  if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
+ }
+ // Run after the app's own change handler has updated its active language.
+ select.addEventListener('change',()=>setTimeout(refreshAll,0));
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-tab]'))setTimeout(refreshAll,0);
+ },true);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#sectionBack,[data-method],[data-flow],[id^="backTo"]'))setTimeout(refreshAll,0);
+ },true);
+ window.addEventListener('pageshow',()=>setTimeout(refreshAll,0));
+})();
+</script>
+
 </body></html>
