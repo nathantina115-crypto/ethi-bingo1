@@ -334,23 +334,30 @@ document.addEventListener('click',e=>{
 });
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
- try{localStorage.setItem('ehioBingoLastSection',b.dataset.tab)}catch(e){}
+ const tab=b.dataset.tab;
+ try{localStorage.setItem('ehioBingoLastSection',tab)}catch(e){}
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- if(b.dataset.tab==='gameTab'){show('home');return;}
- if(b.dataset.tab==='walletTab')updateBalance();
- if(b.dataset.tab==='historyTab')renderHistory();
- if(b.dataset.tab==='bonusTab')renderBonus();
- // Restore the hidden source template to English before cloning it.
- // Otherwise a translated hidden template is copied as already-translated text,
- // and the cloned nodes cannot reliably recover their English source.
- translatePage('en',$(b.dataset.tab));
- $('sectionTitle').textContent=sectionNames[b.dataset.tab];
- $('sectionContent').innerHTML=$(b.dataset.tab).innerHTML;
- show('sectionScreen');
- // Translate the complete visible screen, including its heading.
- // The heading is outside sectionContent, so translating only the content
- // leaves titles such as Wallet and Game History in English.
- translatePage(activeLanguage,$('sectionScreen'));
+ if(tab==='gameTab'){show('home');return;}
+ const source=$(tab);
+ if(!source){console.error('Ethi-Bingo: navigation source not found:',tab);return;}
+ // Open the destination first. A failure in an optional refresh/translation
+ // must never leave the player stuck on the Game screen.
+ try{
+  $('sectionTitle').textContent=sectionNames[tab]||tab;
+  $('sectionContent').innerHTML=source.innerHTML;
+  show('sectionScreen');
+ }catch(err){console.error('Ethi-Bingo: could not open section:',tab,err);return;}
+ // Refresh section data independently so one broken widget cannot block navigation.
+ try{if(tab==='walletTab')updateBalance()}catch(err){console.error('Wallet refresh failed',err)}
+ try{if(tab==='historyTab')renderHistory()}catch(err){console.error('History refresh failed',err)}
+ try{if(tab==='bonusTab')renderBonus()}catch(err){console.error('Bonus refresh failed',err)}
+ // Restore the hidden source template to English before cloning future copies,
+ // then translate the visible section. Translation errors are isolated.
+ try{translatePage('en',source)}catch(err){console.error('Section source language refresh failed',err)}
+ try{
+  $('sectionContent').innerHTML=source.innerHTML;
+  translatePage(activeLanguage,$('sectionScreen'));
+ }catch(err){console.error('Section translation failed',err)}
 }));
 $('sectionBack').onclick=()=>{try{localStorage.setItem('ehioBingoLastSection','gameTab')}catch(e){}show('home');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='gameTab'))};
 function formatCountdown(seconds){return '00:'+String(seconds).padStart(2,'0')}
