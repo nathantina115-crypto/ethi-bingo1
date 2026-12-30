@@ -873,4 +873,47 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_LANGUAGE_FORCE_V2: independently translate visible text, including dynamically rendered rooms. */
+(function(){
+  const originals=new WeakMap();
+  function translateNow(){
+    const select=document.getElementById('languageSelect');
+    const lang=select&&select.value||localStorage.getItem('ehioBingoLanguage')||'en';
+    const dict=(window.languageText&&window.languageText[lang])||null;
+    if(!dict)return;
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      const parent=node.parentElement;
+      if(!parent||parent.closest('script,style,noscript,[data-bonus-copy]'))continue;
+      if(!originals.has(node)) originals.set(node,node.nodeValue);
+      const source=originals.get(node);
+      const key=source.trim();
+      if(!key)continue;
+      const translated=dict[key];
+      if(translated!==undefined){
+        const lead=source.match(/^\\s*/)?.[0]||'';
+        const tail=source.match(/\\s*$/)?.[0]||'';
+        node.nodeValue=lead+translated+tail;
+      }
+    }
+    document.documentElement.lang=lang;
+  }
+  function start(){
+    const select=document.getElementById('languageSelect');
+    if(select){
+      select.addEventListener('change',()=>{try{localStorage.setItem('ehioBingoLanguage',select.value)}catch(e){};requestAnimationFrame(translateNow);setTimeout(translateNow,80);setTimeout(translateNow,350);});
+      const saved=localStorage.getItem('ehioBingoLanguage');
+      if(saved&&[...select.options].some(o=>o.value===saved))select.value=saved;
+    }
+    translateNow();
+    const observer=new MutationObserver(()=>translateNow());
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
 </body></html>
