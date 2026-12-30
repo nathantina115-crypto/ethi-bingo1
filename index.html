@@ -635,28 +635,28 @@ window.languageText=languageText;
 function translatePage(lang,root=document.body){
  const dict=languageText[lang]||{};
  if(!root)return;
+ // Never translate the sign-in/register overlay.
+ const isAuth=node=>!!(node&&((node.nodeType===1&&node.matches&&node.matches('#authGate'))||(node.parentElement&&node.parentElement.closest('#authGate'))));
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  let node;
  while((node=walker.nextNode())){
-  if(!originalTextNodes.has(node)){
-   originalTextNodes.set(node,getEnglishSource(node.nodeValue));
-  }
-  // Bonus explanations are controlled only by bonusCopy so the general
-  // dictionary translator cannot restore their English source on a switch.
+  if(isAuth(node))continue;
   if(node.parentElement?.closest('[data-bonus-copy]'))continue;
+  if(!originalTextNodes.has(node))originalTextNodes.set(node,getEnglishSource(node.nodeValue));
   const original=originalTextNodes.get(node);
   const key=original.trim();
   if(!key)continue;
   const translated=dict[key];
-  const leading=original.match(/^\s*/)?.[0]||'';
-  const trailing=original.match(/\s*$/)?.[0]||'';
+  const leading=original.match(/^\\s*/)?.[0]||'';
+  const trailing=original.match(/\\s*$/)?.[0]||'';
   const desired=translated!==undefined?leading+translated+trailing:original;
   if(node.nodeValue!==desired)node.nodeValue=desired;
  }
-
- // Keep original attribute text separately. Cloned sections can inherit an
- // already-translated placeholder/title/aria-label from their source template.
- root.querySelectorAll('*').forEach(el=>{
+ const elements=[];
+ if(root.nodeType===1)elements.push(root);
+ if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+ elements.forEach(el=>{
+  if(el.closest&&el.closest('#authGate'))return;
   for(const attr of ['placeholder','title','aria-label']){
    const value=el.getAttribute(attr);
    if(value===null)continue;
@@ -908,33 +908,6 @@ renderRulePatterns();
 
 
 
-<script>
-<!-- ETHIBINGO_LANGUAGE_REFRESH_BRIDGE_V6 -->
-(function(){
- const select=document.getElementById('languageSelect');
- if(!select)return;
- function refreshAll(){
-  const lang=select.value||'en';
-  try{localStorage.setItem('ehioBingoLanguage',lang)}catch(e){}
-  if(typeof window.__ethiBingoTranslatePage==='function'){
-   window.__ethiBingoTranslatePage(lang,document.body);
-   const content=document.getElementById('sectionContent');
-   if(content)window.__ethiBingoTranslatePage(lang,content);
-   const title=document.getElementById('sectionTitle');
-   if(title)window.__ethiBingoTranslatePage(lang,title);
-  }
-  if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
- }
- // Run after the app's own change handler has updated its active language.
- select.addEventListener('change',()=>setTimeout(refreshAll,0));
- document.addEventListener('click',e=>{
-  if(e.target.closest('[data-tab]'))setTimeout(refreshAll,0);
- },true);
- document.addEventListener('click',e=>{
-  if(e.target.closest('#sectionBack,[data-method],[data-flow],[id^="backTo"]'))setTimeout(refreshAll,0);
- },true);
- window.addEventListener('pageshow',()=>setTimeout(refreshAll,0));
-})();
-</script>
+
 
 </body></html>
