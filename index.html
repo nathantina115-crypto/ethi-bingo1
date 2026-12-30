@@ -986,4 +986,61 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_LANGUAGE_FORCE_V4: final language handler, attached in capture phase after dictionaries load. */
+(function(){
+ const originals=new WeakMap();
+ function run(){
+  const select=document.getElementById('languageSelect');
+  const lang=(select&&select.value)||'en';
+  const dict=(window.languageText&&window.languageText[lang])||{};
+  const reverse=new Map();
+  Object.keys(window.languageText||{}).forEach(code=>{
+   const d=window.languageText[code]||{};
+   Object.keys(d).forEach(k=>{
+    const v=d[k];
+    if(typeof v==='string'&&!reverse.has(v.trim()))reverse.set(v.trim(),k);
+   });
+  });
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while((n=walker.nextNode())){
+   if(!n.parentElement||n.parentElement.closest('script,style,noscript'))continue;
+   let src=originals.get(n);
+   if(src===undefined){
+    const cur=n.nodeValue, trimmed=cur.trim();
+    src=reverse.get(trimmed)||trimmed;
+    originals.set(n,src);
+   }
+   const key=src.trim();
+   if(!key)continue;
+   const translated=lang==='en'?key:(dict[key]!==undefined?dict[key]:key);
+   const lead=n.nodeValue.match(/^\s*/)[0], tail=n.nodeValue.match(/\s*$/)[0];
+   const value=lead+translated+tail;
+   if(n.nodeValue!==value)n.nodeValue=value;
+  }
+  document.documentElement.lang=lang;
+ }
+ function bind(){
+  const select=document.getElementById('languageSelect');
+  if(select){
+   select.addEventListener('change',function(){
+    try{localStorage.setItem('ehioBingoLanguage',select.value)}catch(e){}
+    run();
+    setTimeout(run,0);
+    setTimeout(run,100);
+   },true);
+  }
+  run();
+  const observer=new MutationObserver(records=>{
+   if(records.some(x=>x.type==='childList'))run();
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  window.ethiBingoTranslateNow=run;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
+})();
+</script>
+
 </body></html>
