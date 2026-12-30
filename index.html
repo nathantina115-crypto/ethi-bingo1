@@ -917,4 +917,73 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_LANGUAGE_FORCE_V3: translate the actual visible DOM from stable English source strings. */
+(function(){
+ const englishSource=new WeakMap(), reverse=new Map();
+ function getDicts(){
+  const all=window.languageText||{};
+  for(const dict of Object.values(all)){
+   for(const [en,tr] of Object.entries(dict||{})){
+    if(typeof tr==='string'&&tr.trim()) reverse.set(tr.trim(),en);
+   }
+  }
+  if(all.am)Object.assign(all.am,{
+   'Wallet':'ዋሌት','Demo wallet':'የሙከራ ዋሌት',
+   'Preview credits only. No deposits or payouts.':'የማሳያ ብድር ብቻ። ተቀማጭ ወይም ክፍያ የለም።',
+   'Deposit':'ገንዘብ አስገባ','Withdraw':'ገንዘብ አውጣ',
+   '← Back to Game':'← ወደ ጨዋታ ተመለስ',
+   '🎮 Game':'🎮 ጨዋታ','👛 Wallet':'👛 ዋሌት','🎁 Bonuses':'🎁 ቦነሶች',
+   '📖 Rules':'📖 ደንቦች','📜 History':'📜 ታሪክ','👤 Profile':'👤 መገለጫ'
+  });
+  if(all.om)Object.assign(all.om,{
+   'Wallet':'Walleetii','Demo wallet':'Walleetii yaalii',
+   'Preview credits only. No deposits or payouts.':'Kireeditii agarsiisaa qofa. Maallaqni hin galfamu ykn hin ba’u.',
+   'Deposit':'Maallaqa galchi','Withdraw':'Maallaqa baasi',
+   '← Back to Game':'← Gara taphaatti deebi’i',
+   '🎮 Game':'🎮 Tapha','👛 Wallet':'👛 Walleetii','🎁 Bonuses':'🎁 Badhaasa',
+   '📖 Rules':'📖 Seera','📜 History':'📜 Seenaa','👤 Profile':'👤 Piroofaayilii'
+  });
+  return all;
+ }
+ function translate(){
+  const select=document.getElementById('languageSelect');
+  const lang=(select&&select.value)||'en', dict=getDicts()[lang]||{};
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   const parent=node.parentElement;
+   if(!parent||parent.closest('script,style,noscript'))continue;
+   let source=englishSource.get(node);
+   if(source===undefined){
+    const current=node.nodeValue, trimmed=current.trim();
+    source=reverse.get(trimmed)||trimmed;
+    englishSource.set(node,source);
+   }
+   const key=source.trim(), translated=lang==='en'?key:(dict[key]===undefined?key:dict[key]);
+   const lead=node.nodeValue.match(/^\\s*/)?.[0]||'';
+   const tail=node.nodeValue.match(/\\s*$/)?.[0]||'';
+   const desired=lead+translated+tail;
+   if(node.nodeValue!==desired)node.nodeValue=desired;
+  }
+  document.documentElement.lang=lang;
+ }
+ function start(){
+  const select=document.getElementById('languageSelect');
+  if(select)select.addEventListener('change',translate);
+  translate();
+  let queued=false;
+  const observer=new MutationObserver(function(){
+   if(queued)return;queued=true;
+   requestAnimationFrame(function(){queued=false;translate();});
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  window.ethiBingoApplyLanguage=translate;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
+})();
+</script>
+
 </body></html>
