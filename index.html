@@ -347,9 +347,10 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
  $('sectionTitle').textContent=sectionNames[b.dataset.tab];
  $('sectionContent').innerHTML=$(b.dataset.tab).innerHTML;
  show('sectionScreen');
- // Translate the newly copied section immediately, without waiting for the
- // MutationObserver or for the player to navigate away and return.
- translatePage(activeLanguage,$('sectionContent'));
+ // Translate the complete visible screen, including its heading.
+ // The heading is outside sectionContent, so translating only the content
+ // leaves titles such as Wallet and Game History in English.
+ translatePage(activeLanguage,$('sectionScreen'));
 }));
 $('sectionBack').onclick=()=>{try{localStorage.setItem('ehioBingoLastSection','gameTab')}catch(e){}show('home');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='gameTab'))};
 function formatCountdown(seconds){return '00:'+String(seconds).padStart(2,'0')}
