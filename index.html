@@ -593,6 +593,23 @@ function getEnglishSource(value){
  const trailing=value.match(/\s*$/)?.[0]||'';
  return leading+english+trailing;
 }
+// Additional translations for the visible room list, navigation and account screen.
+const commonUiTranslations={
+om:{
+'🎁 Bonuses':'🎁 Badhaasa','📖 Rules':'📖 Seera','Entry stake · 600 cards':'Kaffaltii seensaa · kaardii 600','Room 1':'Kutaa 1','Room 2':'Kutaa 2','Room 3':'Kutaa 3','Room 4':'Kutaa 4','Room 5':'Kutaa 5','Room 6':'Kutaa 6','Room 7':'Kutaa 7','Room 8':'Kutaa 8','Your player account':'Herrega taphataa kee','Log In':'Seeni','Register':'Galmaa’i','Phone number':'Lakkoofsa bilbilaa','Password':'Jecha icciitii','Confirm password':'Jecha icciitii mirkaneessi','At least 8 characters':'Yoo xiqqaate qubee 8','Enter password again':'Jecha icciitii irra deebi’i','Register once with your phone number and password. Next time, log in using the same details. Phone verification is not required.':'Lakkoofsa bilbilaa fi jecha icciitiin yeroo tokko qofa galmaa’i. Yeroo itti aanu odeeffannoo wal fakkaatuun seeni. Mirkaneessi bilbilaa hin barbaachisu.','Rules':'Seera','Wallet':'Walleetii','Bonuses':'Badhaasa','History':'Seenaa','Game':'Tapha','Entry stake':'Kaffaltii seensaa'
+},
+am:{
+'🎁 Bonuses':'🎁 ቦነሶች','📖 Rules':'📖 ደንቦች','Entry stake · 600 cards':'የመግቢያ ክፍያ · 600 ካርዶች','Room 1':'ክፍል 1','Room 2':'ክፍል 2','Room 3':'ክፍል 3','Room 4':'ክፍል 4','Room 5':'ክፍል 5','Room 6':'ክፍል 6','Room 7':'ክፍል 7','Room 8':'ክፍል 8','Your player account':'የተጫዋች መለያዎ','Log In':'ግባ','Register':'ይመዝገቡ','Phone number':'ስልክ ቁጥር','Password':'የይለፍ ቃል','Confirm password':'የይለፍ ቃል ያረጋግጡ','At least 8 characters':'ቢያንስ 8 ቁምፊዎች','Enter password again':'የይለፍ ቃሉን እንደገና ያስገቡ','Rules':'ደንቦች','Wallet':'ዋሌት','Bonuses':'ቦነሶች','History':'ታሪክ','Game':'ጨዋታ','Entry stake':'የመግቢያ ክፍያ'
+},
+so:{
+'🎁 Bonuses':'🎁 Gunnooyin','📖 Rules':'📖 Xeerarka','Entry stake · 600 cards':'Lacagta gelitaanka · 600 kaar','Room 1':'Qol 1','Room 2':'Qol 2','Room 3':'Qol 3','Room 4':'Qol 4','Room 5':'Qol 5','Room 6':'Qol 6','Room 7':'Qol 7','Room 8':'Qol 8','Your player account':'Akoonka ciyaaryahankaaga','Log In':'Soo gal','Register':'Is diiwaangeli','Phone number':'Lambarka telefoonka','Password':'Furaha sirta','Confirm password':'Xaqiiji furaha sirta','At least 8 characters':'Ugu yaraan 8 xaraf','Enter password again':'Mar kale geli furaha sirta','Rules':'Xeerarka','Wallet':'Jeeb','Bonuses':'Gunnooyin','History':'Taariikh','Game':'Ciyaar','Entry stake':'Lacagta gelitaanka'
+},
+aa:{
+'🎁 Bonuses':'🎁 Abaal','📖 Rules':'📖 Xeerit','Entry stake · 600 cards':'Galis lacag · 600 kaardi','Room 1':'Qol 1','Room 2':'Qol 2','Room 3':'Qol 3','Room 4':'Qol 4','Room 5':'Qol 5','Room 6':'Qol 6','Room 7':'Qol 7','Room 8':'Qol 8','Your player account':'Ku ciyaaryahan account','Log In':'Gex','Register':'Diiwaangeli','Phone number':'Telefoon number','Password':'Sirri','Confirm password':'Sirri xaqiiji','At least 8 characters':'8 xaraf fanah','Enter password again':'Sirri elle gal','Rules':'Xeerit','Wallet':'Wallet','Bonuses':'Abaal','History':'Taariikh','Game':'Ciyaaro','Entry stake':'Galis lacag'
+}
+};
+for(const [lang,entries] of Object.entries(commonUiTranslations)) Object.assign(languageText[lang],entries);
+
 function translatePage(lang,root=document.body){
  const dict=languageText[lang]||{};
  if(!root)return;
