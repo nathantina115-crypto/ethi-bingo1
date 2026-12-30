@@ -784,4 +784,66 @@ renderRulePatterns();
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){entering=false;gate.classList.remove('hidden');setMode('login');form.reset();}else if(session)enterGame(session.user);});setMode('login');
 })();
 </script>
+
+<script>
+/* ETHIBINGO_RELIABLE_UI_FIX_V1: resilient controls and rule illustrations. */
+(function(){
+  const byId=id=>document.getElementById(id);
+  function paintPatterns(root){
+    (root||document).querySelectorAll('.rule-grid').forEach(grid=>{
+      const kind=grid.dataset.pattern;
+      grid.replaceChildren();
+      for(let row=0;row<5;row++) for(let col=0;col<5;col++){
+        const dot=document.createElement('span');
+        const on=kind==='horizontal'?row===2:
+          kind==='vertical'?col===2:
+          kind==='diagonal'?row===col:
+          kind==='diagonal-reverse'?row+col===4:
+          kind==='inner'?((row===1||row===3)&&(col===1||col===3)):
+          ((row===0||row===4)&&(col===0||col===4));
+        if(on)dot.classList.add('active');
+        grid.appendChild(dot);
+      }
+    });
+  }
+  function applyLanguage(){
+    const select=byId('languageSelect');
+    if(!select)return;
+    const lang=select.value||'en';
+    try{localStorage.setItem('ehioBingoLanguage',lang)}catch(e){}
+    try{if(typeof translatePage==='function')translatePage(lang)}catch(e){console.warn('Language refresh:',e)}
+    try{if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations()}catch(e){}
+  }
+  function applyTheme(){
+    const select=byId('themeSelect');
+    if(!select)return;
+    const light=select.value==='light';
+    document.body.dataset.theme=light?'light':'dark';
+    document.documentElement.style.setProperty('--bg',light?'#f4f6fb':'#0b1220');
+    document.documentElement.style.setProperty('--panel',light?'#ffffff':'#142139');
+    document.documentElement.style.setProperty('--line',light?'#cbd5e1':'#2b3b57');
+    document.documentElement.style.setProperty('--text',light?'#172033':'#f4f7ff');
+    document.documentElement.style.setProperty('--muted',light?'#526078':'#9eacc4');
+    document.body.style.background=light?'#f4f6fb':'#0b1220';
+    document.body.style.color=light?'#172033':'#f4f7ff';
+    try{localStorage.setItem('ehioBingoTheme',light?'light':'dark')}catch(e){}
+  }
+  function init(){
+    const language=byId('languageSelect'),theme=byId('themeSelect');
+    try{if(language)language.value=localStorage.getItem('ehioBingoLanguage')||'en'}catch(e){}
+    try{if(theme)theme.value=localStorage.getItem('ehioBingoTheme')==='light'?'light':'dark'}catch(e){}
+    if(language){language.removeEventListener('change',applyLanguage);language.addEventListener('change',applyLanguage);}
+    if(theme){theme.removeEventListener('change',applyTheme);theme.addEventListener('change',applyTheme);}
+    applyTheme();applyLanguage();paintPatterns(document);
+    document.querySelectorAll('[data-tab]').forEach(btn=>{
+      if(btn.dataset.ruleFixBound)return;
+      btn.dataset.ruleFixBound='1';
+      btn.addEventListener('click',()=>setTimeout(()=>paintPatterns(byId('sectionContent')||document),0));
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+
 </body></html>
