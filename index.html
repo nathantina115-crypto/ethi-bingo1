@@ -609,6 +609,13 @@ aa:{
 }
 };
 for(const [lang,entries] of Object.entries(commonUiTranslations)) Object.assign(languageText[lang],entries);
+// Include the added common-UI translations in the reverse lookup too.
+// Hidden templates are translated before they are cloned into visible sections.
+for(const dict of Object.values(commonUiTranslations)){
+ for(const [english,translated] of Object.entries(dict||{})){
+  if(typeof translated==='string'&&!englishByTranslation.has(translated.trim())) englishByTranslation.set(translated.trim(),english);
+ }
+}
 
 window.languageText=languageText;
 function translatePage(lang,root=document.body){
