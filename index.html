@@ -610,6 +610,7 @@ aa:{
 };
 for(const [lang,entries] of Object.entries(commonUiTranslations)) Object.assign(languageText[lang],entries);
 
+window.languageText=languageText;
 function translatePage(lang,root=document.body){
  const dict=languageText[lang]||{};
  if(!root)return;
