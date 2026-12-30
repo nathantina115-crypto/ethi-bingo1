@@ -256,6 +256,8 @@ function animateShakerBalls(now){
 const sectionNames={gameTab:'Game',bonusTab:'Game Bonus',walletTab:'Wallet',rulesTab:'Game Rules',historyTab:'Game History',profileTab:'Profile'};
 let selectedPaymentMethod='';
 function showWalletMethods(){
+ // Always clone the English source, then translate the visible copy.
+ translatePage('en',$('walletTab'));
  $('sectionTitle').textContent='Wallet';
  $('sectionContent').innerHTML=$('walletTab').innerHTML;
  translatePage(activeLanguage,$('sectionScreen'));
@@ -338,6 +340,10 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
  if(b.dataset.tab==='walletTab')updateBalance();
  if(b.dataset.tab==='historyTab')renderHistory();
  if(b.dataset.tab==='bonusTab')renderBonus();
+ // Restore the hidden source template to English before cloning it.
+ // Otherwise a translated hidden template is copied as already-translated text,
+ // and the cloned nodes cannot reliably recover their English source.
+ translatePage('en',$(b.dataset.tab));
  $('sectionTitle').textContent=sectionNames[b.dataset.tab];
  $('sectionContent').innerHTML=$(b.dataset.tab).innerHTML;
  show('sectionScreen');
