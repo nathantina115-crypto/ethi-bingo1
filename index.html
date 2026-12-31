@@ -1046,14 +1046,10 @@ renderRulePatterns();
  function enterGame(user){if(!user||entering)return;entering=true;gate.classList.add('hidden');const phone=(user.user_metadata&&user.user_metadata.phone)||user.phone||'Player',p=document.getElementById('authenticatedPlayer'),id=document.getElementById('authenticatedPlayerId');if(p)p.textContent=phone;if(id)id.textContent=String(user.id||'').slice(0,8).toUpperCase();const b=document.getElementById('balance');if(b)b.textContent='ETB 0.00';if(typeof updateBalance==='function')updateBalance();entering=false;}
  loginTab.addEventListener('click',()=>setMode('login'));registerTab.addEventListener('click',()=>setMode('register'));
  form.addEventListener('submit',async e=>{e.preventDefault();const phone=normalizePhone(phoneInput.value),password=passInput.value;if(!/^\+2519\d{8}$/.test(phone)){message.textContent='Enter a valid Ethiopian mobile number, for example 09XXXXXXXX.';return;}if(password.length<8){message.textContent='Use a password with at least 8 characters.';return;}if(mode==='register'&&password!==confirmInput.value){message.textContent='The passwords do not match.';return;}submit.disabled=true;submit.textContent=mode==='register'?'Creating account…':'Logging in…';try{const internalEmail=phone.replace(/\D/g,'')+'@players.ethibingo.com';if(mode==='register'){const {data,error}=await client.auth.signUp({email:internalEmail,password,options:{data:{phone}}});if(error)throw error;if(!data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email in Authentication → Sign In / Providers → Email, then log in.';return;}enterGame(data.user);}else{const {data,error}=await client.auth.signInWithPassword({email:internalEmail,password});if(error)throw error;enterGame(data.user);}}catch(err){const raw=(err&&err.message)||'Something went wrong.';if(/already registered|already exists|user already/i.test(raw))message.textContent='This phone number is already registered. Please use Log In.';else if(/invalid login credentials/i.test(raw))message.textContent='Phone number or password is incorrect. If you are new, choose Register.';else message.textContent=raw;}finally{submit.disabled=false;submit.textContent=mode==='register'?'Create Account':'Log In';}});
- // Profile content is cloned from a hidden template, so bind logout by delegation.
- document.addEventListener('click',async event=>{
-  const logout=event.target.closest&&event.target.closest('#sectionContent #logoutButton, #profileTab #logoutButton');
-  if(!logout)return;
-  event.preventDefault();
-  if(logout.dataset.loggingOut==='true')return;
-  logout.dataset.loggingOut='true';
-  logout.disabled=true;
+ // Profile is cloned into the visible section; capture clicks before other handlers.
+ async function performEthiBingoLogout(button){
+  if(button&&button.dataset.loggingOut==='true')return;
+  if(button){button.dataset.loggingOut='true';button.disabled=true;}
   message.textContent='';
   try{
    const {error}=await client.auth.signOut();
@@ -1066,10 +1062,21 @@ renderRulePatterns();
   }catch(err){
    message.textContent=(err&&err.message)||'Could not log out. Please try again.';
   }finally{
-   logout.disabled=false;
-   delete logout.dataset.loggingOut;
+   if(button){button.disabled=false;delete button.dataset.loggingOut;}
   }
- });
+ }
+ window.__ethiBingoLogout=()=>performEthiBingoLogout(null);
+ document.addEventListener('click',event=>{
+  const button=event.target&&event.target.closest?event.target.closest('button'):null;
+  if(!button)return;
+  const inProfile=!!button.closest('#sectionContent, #profileTab');
+  const label=(button.textContent||'').trim().toLowerCase();
+  if(inProfile&&(button.id==='logoutButton'||button.hasAttribute('data-ethi-logout')||label==='log out'||label==='ውጣ')){
+   event.preventDefault();
+   event.stopPropagation();
+   performEthiBingoLogout(button);
+  }
+ },true);
  client.auth.getSession().then(({data,error})=>{if(error){message.textContent=error.message;gate.classList.remove('hidden');return;}if(data.session)enterGame(data.session.user);else gate.classList.remove('hidden');});
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){entering=false;gate.classList.remove('hidden');setMode('login');form.reset();}else if(session)enterGame(session.user);});setMode('login');
 })();
