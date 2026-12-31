@@ -962,85 +962,7 @@ renderRulePatterns();
 
 
 
-<script>
-/* ETHIBINGO_AMHARIC_FALLBACK_V1: independent language-switch path. */
-(function(){
-  function start(){
-    const select=document.getElementById('languageSelect');
-    if(!select)return;
-    const dictionaries=window.languageText||{};
-    const english=dictionaries.en||{};
-    const amharic=dictionaries.am||{};
-    const reverse=new Map();
-    Object.entries(amharic).forEach(([key,value])=>{
-      if(typeof value==='string'&&!reverse.has(value.trim()))reverse.set(value.trim(),key);
-    });
-    const originals=new WeakMap();
-    const attrOriginals=new WeakMap();
-    function sourceFor(value){
-      const t=String(value??'');
-      const lead=t.match(/^\s*/)?.[0]||'';
-      const tail=t.match(/\s*$/)?.[0]||'';
-      const trimmed=t.trim();
-      return lead+(reverse.get(trimmed)||trimmed)+tail;
-    }
-    function apply(root,lang){
-      const dict=lang==='am'?amharic:english;
-      if(!root||!dict)return;
-      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-      let node;
-      while((node=walker.nextNode())){
-        const parent=node.parentElement;
-        if(!parent||parent.closest('#authGate,[data-bonus-copy],script,style,textarea'))continue;
-        if(!originals.has(node))originals.set(node,sourceFor(node.nodeValue));
-        const original=originals.get(node);
-        const key=original.trim();
-        if(!key)continue;
-        const translated=dict[key];
-        const lead=original.match(/^\s*/)?.[0]||'';
-        const tail=original.match(/\s*$/)?.[0]||'';
-        const next=translated===undefined?original:lead+translated+tail;
-        if(node.nodeValue!==next)node.nodeValue=next;
-      }
-      const elements=[];
-      if(root.nodeType===1)elements.push(root);
-      if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
-      elements.forEach(el=>{
-        if(el.closest&&el.closest('#authGate'))return;
-        ['placeholder','title','aria-label'].forEach(attr=>{
-          const value=el.getAttribute(attr);
-          if(value===null)return;
-          let saved=attrOriginals.get(el);
-          if(!saved){saved={};attrOriginals.set(el,saved);}
-          if(!(attr in saved))saved[attr]=sourceFor(value);
-          const original=saved[attr],translated=dict[original.trim()];
-          el.setAttribute(attr,translated===undefined?original:translated);
-        });
-      });
-    }
-    function changeLanguage(){
-      const lang=select.value==='am'?'am':'en';
-      try{if(typeof window.__ethiBingoSetLanguage==='function')window.__ethiBingoSetLanguage(lang);}catch(err){console.warn('Ethi-Bingo language handler:',err);}
-      apply(document.body,lang);
-      document.documentElement.lang=lang;
-      try{if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();}catch(err){}
-    }
-    select.addEventListener('change',changeLanguage);
-    apply(document.body,select.value==='am'?'am':'en');
-    const observer=new MutationObserver(records=>{
-      const roots=new Set();
-      records.forEach(record=>record.addedNodes.forEach(n=>{
-        if(n.nodeType===1)roots.add(n);
-        else if(n.nodeType===3&&n.parentElement)roots.add(n.parentElement);
-      }));
-      roots.forEach(root=>apply(root,select.value==='am'?'am':'en'));
-    });
-    observer.observe(document.body,{childList:true,subtree:true});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
-})();
-</script>
+
 
 
 <script>
@@ -1104,278 +1026,6 @@ renderRulePatterns();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
-})();
-</script>
-
-<script>
-/* ETHIBINGO_SECTION_TRANSLATION_V2: use the app's original translation engine; no observers or DOM rewriting. */
-Object.assign(languageText.am,{
-'Demo wallet':'የሙከራ ዋሌት',
-'Preview credits only. No deposits or payouts.':'የማሳያ ክሬዲት ብቻ። ገንዘብ ማስገባት ወይም ማውጣት አይቻልም።',
-'Wallet':'ዋሌት','Deposit':'ገንዘብ አስገባ','Withdraw':'ገንዘብ አውጣ',
-'Game Coins':'የጨዋታ ሳንቲሞች','Earn 1 coin when you finish a game.':'ጨዋታ ሲጨርሱ 1 ሳንቲም ያግኙ።',
-'Your coin balance':'የሳንቲም ቀሪ ሂሳብ','Cash conversion':'ወደ ገንዘብ መቀየር','Locked':'ተቆልፏል','Conversion rate':'የመቀየሪያ መጠን',
-'1 completed game = 1 coin. When your coins reach 1,000, they are automatically converted into ETB 1,000 and added to your game balance.':'1 የተጠናቀቀ ጨዋታ = 1 ሳንቲም። ሳንቲሞችዎ 1,000 ሲደርሱ በራስ-ሰር ወደ ETB 1,000 ይቀየራሉ እና ወደ ጨዋታ ሂሳብዎ ይጨመራሉ።',
-'0 / 1,000 coins · Automatic conversion':'0 / 1,000 ሳንቲሞች · ራስ-ሰር መቀየር',
-'Every 1,000 coins automatically adds ETB 1,000 to your game balance.':'በየ1,000 ሳንቲሞች ወደ ጨዋታ ሂሳብዎ ETB 1,000 በራስ-ሰር ይጨመራል።',
-'Invite a Player':'ተጫዋች ይጋብዙ','Earn ETB 10 for each eligible player who joins through your personal invite link.':'በግል የግብዣ ሊንክዎ ለሚቀላቀል ብቁ ተጫዋች ሁሉ ETB 10 ያግኙ።',
-'Referral reward':'የግብዣ ሽልማት','Successful invites':'የተሳኩ ግብዣዎች','Your personal invite link':'የግል ግብዣ ሊንክ','Copy link':'ሊንኩን ቅዳ','Generating your link…':'ሊንክዎ በመፈጠር ላይ…',
-'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
-'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'ለሙከራ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች ማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
-'Game Rules & Winning Patterns':'የጨዋታ ህጎች እና የማሸነፊያ ቅርጾች',
-'Horizontal Line':'አግድም መስመር','Complete any one full row across the card. Any of the 5 rows wins.':'በካርዱ ላይ ከአምስቱ ረድፎች አንዱን ሙሉ ያሟሉ። ከ5ቱ ረድፎች ማንኛውም ያሸንፋል።',
-'Vertical Line':'ቁመታዊ መስመር','Complete any one full column down the card. Any of the 5 columns wins.':'በካርዱ ላይ ከአምስቱ አምዶች አንዱን ሙሉ ያሟሉ። ከ5ቱ አምዶች ማንኛውም ያሸንፋል።',
-'Diagonal Lines':'ሰያፍ መስመሮች','Complete either diagonal from corner to corner.':'ከጥግ እስከ ጥግ ከሚሄዱት ሰያፍ መስመሮች አንዱን ያሟሉ።',
-'4 Inner Corners':'4 ውስጣዊ ጥጎች','Complete the four cells surrounding the center square.':'በመሃል ካሬው ዙሪያ ያሉትን አራት ሳጥኖች ያሟሉ።',
-'4 Outer Corners':'4 ውጫዊ ጥጎች','Complete all four corner cells at the edges of the card.':'በካርዱ ጠርዞች ላይ ያሉትን አራት የጥግ ሳጥኖች በሙሉ ያሟሉ።',
-'Complete any ONE of these patterns to win. Full House is not required.':'ለማሸነፍ ከእነዚህ ቅርጾች ማንኛውንም አንዱን ማሟላት በቂ ነው። ሙሉ ካርድ ማሟላት አያስፈልግም።',
-'Game History':'የጨዋታ ታሪክ','No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።',
-'Profile':'መገለጫ','Player':'ተጫዋች','Not logged in':'ገብተው አልገቡም','Your account is connected to Supabase. ':'መለያዎ ከSupabase ጋር ተገናኝቷል። ','Log Out':'ውጣ',
-'← Back to Wallet':'← ወደ ዋሌት ተመለስ'
-});
-translatePage(activeLanguage,document.body);
-</script>
-
-
-<script>
-/* ETHIBINGO_GLOBAL_TRANSLATION_REPAIR_V2
-   Rebuild reverse lookup after every dictionary extension and translate both
-   source templates and the currently displayed section from one language state. */
-(function(){
- const originalText=new WeakMap(), originalAttrs=new WeakMap();
- function dictionaries(){return window.languageText||{};}
- function reverseLookup(){
-  const reverse=new Map();
-  const am=dictionaries().am||{};
-  Object.entries(am).forEach(([english,translated])=>{
-   if(typeof translated==='string' && translated.trim() && !reverse.has(translated.trim())) reverse.set(translated.trim(),english);
-  });
-  return reverse;
- }
- function apply(root,lang){
-  if(!root)return;
-  const dict=dictionaries()[lang]||{}, reverse=reverseLookup();
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let node;
-  while((node=walker.nextNode())){
-   const el=node.parentElement;
-   if(!el || el.closest('#authGate,script,style'))continue;
-   if(!originalText.has(node)){
-    const current=node.nodeValue||'';
-    const trimmed=current.trim();
-    const source=reverse.get(trimmed)||trimmed;
-    originalText.set(node,(current.match(/^\\s*/)?.[0]||'')+source+(current.match(/\\s*$/)?.[0]||''));
-   }
-   const source=originalText.get(node), key=source.trim();
-   if(!key)continue;
-   const translated=dict[key];
-   const lead=source.match(/^\\s*/)?.[0]||'', tail=source.match(/\\s*$/)?.[0]||'';
-   node.nodeValue=translated===undefined?source:lead+translated+tail;
-  }
-  const elements=[];
-  if(root.nodeType===1)elements.push(root);
-  if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
-  elements.forEach(el=>{
-   if(el.closest&&el.closest('#authGate'))return;
-   ['placeholder','title','aria-label'].forEach(attr=>{
-    const value=el.getAttribute(attr);
-    if(value===null)return;
-    let saved=originalAttrs.get(el);
-    if(!saved){saved={};originalAttrs.set(el,saved);}
-    if(!(attr in saved)){
-     const key=value.trim();
-     saved[attr]=reverse.get(key)||key;
-    }
-    const source=saved[attr], translated=dict[source];
-    el.setAttribute(attr,translated===undefined?source:translated);
-   });
-  });
- }
- window.__ethiBingoTranslatePage=apply;
- window.__ethiBingoSetLanguage=function(lang){
-  const selected=lang==='am'?'am':'en';
-  try{localStorage.setItem('ehioBingoLanguage',selected)}catch(e){}
-  const select=document.getElementById('languageSelect');
-  if(select&&select.value!==selected)select.value=selected;
-  document.documentElement.lang=selected;
-  apply(document.body,selected);
-  ['walletTab','bonusTab','rulesTab','historyTab','profileTab','sectionScreen'].forEach(id=>{
-   const el=document.getElementById(id);if(el)apply(el,selected);
-  });
-  if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
- };
- const select=document.getElementById('languageSelect');
- if(select){
-  select.onchange=()=>window.__ethiBingoSetLanguage(select.value);
-  const saved=(()=>{try{return localStorage.getItem('ehioBingoLanguage')}catch(e){return 'en'}})();
-  select.value=saved==='am'?'am':'en';
-  window.__ethiBingoSetLanguage(select.value);
- }
- const nav=document.getElementById('mainNavigation');
- if(nav&&!nav.dataset.globalTranslationRepair){
-  nav.dataset.globalTranslationRepair='1';
-  nav.addEventListener('click',()=>{
-   const lang=document.getElementById('languageSelect')?.value==='am'?'am':'en';
-   setTimeout(()=>{
-    apply(document.body,lang);
-    const screen=document.getElementById('sectionScreen');
-    if(screen)apply(screen,lang);
-    if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
-   },0);
-  },true);
- }
-})();
-</script>
-
-<script>
-/* ETHIBINGO_AMHARIC_SECTION_COPY_V3: exact missing section strings. */
-(function(){
- if(!window.languageText) return;
- Object.assign(window.languageText.am,{
-  'Profile':'መገለጫ',
-  'Player':'ተጫዋች',
-  'Player ID':'የተጫዋች መለያ',
-  'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
-  'Log Out':'ውጣ',
-  'Game History':'የጨዋታ ታሪክ',
-  'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።',
-  'Game Rules':'የጨዋታ ህጎች',
-  'Game Rules & Winning Patterns':'የጨዋታ ህጎች እና የማሸነፊያ ቅርጾች',
-  'Horizontal Line':'አግድም መስመር',
-  'Complete any one full row across the card. Any of the 5 rows wins.':'በካርዱ ላይ ከ5ቱ ረድፎች ማንኛውንም አንዱን ሙሉ ያድርጉ። ማንኛውም ረድፍ ያሸንፋል።',
-  'Vertical Line':'ቁመታዊ መስመር',
-  'Complete any one full column down the card. Any of the 5 columns wins.':'በካርዱ ላይ ከ5ቱ አምዶች ማንኛውንም አንዱን ሙሉ ያድርጉ። ማንኛውም አምድ ያሸንፋል።',
-  'Diagonal Lines':'ሰያፍ መስመሮች',
-  'Complete either diagonal from corner to corner.':'ከአንድ ጥግ ወደ ተቃራኒው ጥግ የሚሄዱትን ከሁለቱ ሰያፍ መስመሮች አንዱን ሙሉ ያድርጉ።',
-  '4 Inner Corners':'4 ውስጣዊ ጥጎች',
-  'Complete the four cells surrounding the center square.':'በመሃሉ ካሬ ዙሪያ ያሉትን አራት ሳጥኖች ይሙሉ።',
-  '4 Outer Corners':'4 ውጫዊ ጥጎች',
-  'Complete all four corner cells at the edges of the card.':'በካርዱ ጠርዞች ላይ ያሉትን አራቱንም የጥግ ሳጥኖች ይሙሉ።',
-  'Complete any ONE of these patterns to win. Full House is not required.':'ለማሸነፍ ከእነዚህ ቅርጾች ማንኛውንም አንዱን ማሟላት በቂ ነው። ሙሉ ካርድ ማሟላት አያስፈልግም።',
-  'Game Bonus':'የጨዋታ ቦነስ',
-  'Game Coins':'የጨዋታ ሳንቲሞች',
-  'Earn 1 coin when you finish a game.':'ጨዋታ ሲጨርሱ 1 ሳንቲም ያግኙ።',
-  'Your coin balance':'የሳንቲም ቀሪ ሂሳብዎ',
-  'coins':'ሳንቲሞች',
-  'Cash conversion':'ወደ ገንዘብ መቀየር',
-  'ETB 1,000 at 1,000 coins':'በ1,000 ሳንቲሞች ETB 1,000',
-  'Conversion rate':'የመቀየሪያ መጠን',
-  '1,000 coins → ETB 0.00':'1,000 ሳንቲሞች → ETB 0.00',
-  '1 completed game = 1 coin. When your coins reach 1,000, they are automatically converted into ETB 1,000 and added to your game balance.':'1 የተጠናቀቀ ጨዋታ = 1 ሳንቲም። ሳንቲሞችዎ 1,000 ሲደርሱ በራስ-ሰር ወደ ETB 1,000 ይቀየራሉ እና ወደ ጨዋታ ሂሳብዎ ይጨመራሉ።',
-  '0 / 1,000 coins · 1,000 more to automatic conversion':'0 / 1,000 ሳንቲሞች · ለራስ-ሰር መቀየር 1,000 ቀርተዋል',
-  'Every time you reach 1,000 coins, ETB 1,000 is added automatically to your game balance.':'1,000 ሳንቲሞች በደረሱ ቁጥር ETB 1,000 በራስ-ሰር ወደ ጨዋታ ሂሳብዎ ይጨመራል።',
-  'Invite a Player':'ተጫዋች ይጋብዙ',
-  'Earn ETB 10 for each eligible player who joins through your personal invite link.':'በግል የግብዣ ሊንክዎ ለሚቀላቀል ብቁ ተጫዋች ሁሉ ETB 10 ያግኙ።',
-  'Referral reward':'የግብዣ ሽልማት',
-  'ETB 10 / player':'ETB 10 / ተጫዋች',
-  'Successful invites':'የተሳኩ ግብዣዎች',
-  '0 players':'0 ተጫዋቾች',
-  'Your personal invite link':'የግል የግብዣ ሊንክዎ',
-  'Generating your link…':'ሊንክዎ በመፈጠር ላይ…',
-  'Copy link':'ሊንኩን ቅዳ',
-  'Your unique referral code:':'ልዩ የግብዣ ኮድዎ፡',
-  'Share this link':'ይህን ሊንክ ያጋሩ',
-  'Wallet':'ዋሌት',
-  'Demo wallet':'የሙከራ ዋሌት',
-  'Preview credits only. No deposits or payouts.':'የማሳያ ክሬዲት ብቻ። ተቀማጭ ወይም ክፍያ የለም።',
-  'Deposit':'ገንዘብ አስገባ',
-  'Withdraw':'ገንዘብ አውጣ'
- });
- if(typeof window.__ethiBingoSetLanguage==='function'){
-  const lang=document.getElementById('languageSelect')?.value||'en';
-  window.__ethiBingoSetLanguage(lang);
- }
-})();
-</script>
-
-<script>
-/* ETHIBINGO_SECTION_TRANSLATION_V4: translate the live cloned section after its
-   navigation renderer has finished replacing and refreshing the section DOM. */
-(function(){
- const applyLiveSection=()=>{
-  const lang=document.getElementById('languageSelect')?.value||'en';
-  if(typeof window.__ethiBingoTranslatePage!=='function')return;
-  const screen=document.getElementById('sectionScreen');
-  const content=document.getElementById('sectionContent');
-  if(screen&&!screen.classList.contains('hidden'))window.__ethiBingoTranslatePage(lang,screen);
-  else if(content)window.__ethiBingoTranslatePage(lang,content);
- };
- document.addEventListener('click',event=>{
-  if(event.target.closest('#mainNavigation button[data-tab]')){
-   setTimeout(applyLiveSection,0);
-   setTimeout(applyLiveSection,80);
-  }
- },true);
- const content=document.getElementById('sectionContent');
- if(content&&window.MutationObserver){
-  new MutationObserver(()=>setTimeout(applyLiveSection,0)).observe(content,{childList:true,subtree:true});
- }
- const select=document.getElementById('languageSelect');
- if(select)select.addEventListener('change',()=>{
-  setTimeout(applyLiveSection,0);
-  setTimeout(applyLiveSection,80);
- });
- document.addEventListener('DOMContentLoaded',applyLiveSection,{once:true});
-})();
-</script>
-
-
-<script>
-/* ETHIBINGO_VISIBLE_SECTIONS_V5
-   Translate the actual section screen (including dynamically cloned content)
-   from the English source text. This intentionally includes bonus-copy nodes. */
-(function(){
- const textSource=new WeakMap(), attrSource=new WeakMap();
- function getDict(){return (window.languageText&&window.languageText.am)||{};}
- function reverse(){
-  const map=new Map();
-  Object.entries(getDict()).forEach(([en,am])=>{
-   if(typeof am==='string'&&am.trim()&&!map.has(am.trim()))map.set(am.trim(),en);
-  });
-  return map;
- }
- function apply(){
-  const select=document.getElementById('languageSelect');
-  const lang=select&&select.value==='am'?'am':'en';
-  const dict=lang==='am'?getDict():{}, rev=reverse();
-  const root=document.getElementById('sectionScreen');
-  if(!root)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let node;
-  while((node=walker.nextNode())){
-   const parent=node.parentElement;
-   if(!parent||parent.closest('#authGate,script,style'))continue;
-   if(!textSource.has(node)){
-    const value=node.nodeValue||'',trim=value.trim();
-    const source=rev.get(trim)||trim;
-    textSource.set(node,(value.match(/^\s*/)?.[0]||'')+source+(value.match(/\s*$/)?.[0]||''));
-   }
-   const source=textSource.get(node),key=source.trim();
-   if(!key)continue;
-   const translated=dict&&dict[key];
-   node.nodeValue=translated===undefined?source:(source.match(/^\s*/)?.[0]||'')+translated+(source.match(/\s*$/)?.[0]||'');
-  }
-  const els=[root,...root.querySelectorAll('*')];
-  els.forEach(el=>{
-   if(el.closest&&el.closest('#authGate'))return;
-   ['placeholder','title','aria-label'].forEach(attr=>{
-    const value=el.getAttribute(attr);if(value===null)return;
-    let saved=attrSource.get(el);if(!saved){saved={};attrSource.set(el,saved);}
-    if(!(attr in saved))saved[attr]=rev.get(value.trim())||value.trim();
-    const source=saved[attr],translated=dict&&dict[source];
-    el.setAttribute(attr,translated===undefined?source:translated);
-   });
-  });
- }
- function schedule(){setTimeout(apply,0);setTimeout(apply,100);}
- const select=document.getElementById('languageSelect');
- if(select)select.addEventListener('change',schedule);
- const nav=document.getElementById('mainNavigation');
- if(nav)nav.addEventListener('click',schedule,true);
- const content=document.getElementById('sectionContent');
- if(content)new MutationObserver(schedule).observe(content,{childList:true,subtree:true,characterData:true});
- window.addEventListener('load',schedule);
- schedule();
 })();
 </script>
 
@@ -1504,5 +1154,48 @@ translatePage(activeLanguage,document.body);
  bodyObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
  try{const saved=localStorage.getItem('ehioBingoLanguage');if(saved==='am'||saved==='en')select.value=saved;}catch(e){}
  run();
+})();
+</script>
+<script>
+/* ETHIBINGO_CLEAN_GLOBAL_LANGUAGE_CONTROLLER
+   Use the original dictionary/translator only; avoid competing observers. */
+(function(){
+ 'use strict';
+ const select=document.getElementById('languageSelect');
+ if(!select || typeof window.__ethiBingoSetLanguage!=='function') return;
+ const getLang=()=>select.value==='am'?'am':'en';
+ const applyVisible=()=>{
+  const lang=getLang();
+  if(typeof window.__ethiBingoTranslatePage==='function'){
+   const screen=document.getElementById('sectionScreen');
+   const content=document.getElementById('sectionContent');
+   if(screen && !screen.classList.contains('hidden')) window.__ethiBingoTranslatePage(lang,screen);
+   else if(content) window.__ethiBingoTranslatePage(lang,content);
+  }
+  const names={
+   walletTab:{en:'Wallet',am:'ዋሌት'},
+   bonusTab:{en:'Bonuses',am:'ቦነሶች'},
+   rulesTab:{en:'Rules',am:'ደንቦች'},
+   historyTab:{en:'History',am:'ታሪክ'},
+   profileTab:{en:'Profile',am:'መገለጫ'}
+  };
+  const active=document.querySelector('#mainNavigation button.active[data-tab]')?.dataset.tab;
+  const title=document.getElementById('sectionTitle');
+  if(title && names[active]) title.textContent=names[active][lang];
+ };
+ select.addEventListener('change',()=>{
+  window.__ethiBingoSetLanguage(getLang());
+  applyVisible();
+ });
+ const nav=document.getElementById('mainNavigation');
+ if(nav) nav.addEventListener('click',()=>{setTimeout(applyVisible,0);setTimeout(applyVisible,80);},true);
+ const content=document.getElementById('sectionContent');
+ if(content && window.MutationObserver){
+  new MutationObserver(()=>setTimeout(applyVisible,0)).observe(content,{childList:true,subtree:true});
+ }
+ const saved=(()=>{try{return localStorage.getItem('ehioBingoLanguage')}catch(e){return null}})();
+ if(saved==='am'||saved==='en') select.value=saved;
+ window.__ethiBingoSetLanguage(getLang());
+ applyVisible();
 })();
 </script>
