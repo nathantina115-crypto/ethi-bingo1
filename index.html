@@ -1380,3 +1380,68 @@ translatePage(activeLanguage,document.body);
 </script>
 
 </body></html>
+
+
+<script>
+/* ETHIBINGO_SECTION_TRANSLATION_V6
+   Re-translate section templates and their live clones after navigation/rendering. */
+(function(){
+ const sourceText=new WeakMap(), sourceAttrs=new WeakMap();
+ const navLabels={
+  en:['🎮 Game','👛 Wallet','🎁 Bonuses','📖 Rules','📜 History','👤 Profile'],
+  am:['🎮 ጨዋታ','👛 ዋሌት','🎁 ቦነሶች','📖 ደንቦች','📜 ታሪክ','👤 መገለጫ']
+ };
+ function dict(){return window.languageText&&window.languageText.am||{};}
+ function reverse(){
+  const m=new Map();
+  Object.entries(dict()).forEach(([en,am])=>{if(typeof am==='string'&&am.trim()&&!m.has(am.trim()))m.set(am.trim(),en);});
+  return m;
+ }
+ function apply(root,lang){
+  if(!root)return;
+  const d=lang==='am'?dict():{}, rev=reverse();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let n;
+  while((n=walker.nextNode())){
+   if(!n.parentElement||n.parentElement.closest('script,style,#authGate,textarea'))continue;
+   const value=n.nodeValue||'';
+   if(!sourceText.has(n)){
+    const trimmed=value.trim(), src=rev.get(trimmed)||trimmed;
+    sourceText.set(n,(value.match(/^\s*/)?.[0]||'')+src+(value.match(/\s*$/)?.[0]||''));
+   }
+   const src=sourceText.get(n), key=src.trim();
+   if(key)n.nodeValue=(src.match(/^\s*/)?.[0]||'')+(d[key]===undefined?src.trim():d[key])+(src.match(/\s*$/)?.[0]||'');
+  }
+  const els=[...(root.nodeType===1?[root]:[]),...root.querySelectorAll('*')];
+  els.forEach(el=>{
+   if(el.closest('#authGate'))return;
+   ['placeholder','title','aria-label'].forEach(a=>{
+    const v=el.getAttribute(a);if(v===null)return;
+    let saved=sourceAttrs.get(el);if(!saved){saved={};sourceAttrs.set(el,saved);}
+    if(!(a in saved))saved[a]=rev.get(v.trim())||v.trim();
+    const k=saved[a];el.setAttribute(a,d[k]===undefined?k:d[k]);
+   });
+  });
+ }
+ function run(){
+  const lang=document.getElementById('languageSelect')?.value==='am'?'am':'en';
+  ['walletTab','bonusTab','rulesTab','historyTab','profileTab'].forEach(id=>apply(document.getElementById(id),lang));
+  const screen=document.getElementById('sectionScreen');
+  if(screen)apply(screen,lang);
+  const nav=document.getElementById('mainNavigation');
+  if(nav)nav.querySelectorAll('[data-tab]').forEach((b,i)=>{if(navLabels[lang][i])b.textContent=navLabels[lang][i];});
+  const title=document.getElementById('sectionTitle');
+  if(title&&title.textContent.trim()){
+   const r=reverse(), current=title.textContent.trim(), source=r.get(current)||current;
+   title.textContent=lang==='am'?(dict()[source]||source):source;
+  }
+ }
+ const nav=document.getElementById('mainNavigation');
+ if(nav)nav.addEventListener('click',()=>{setTimeout(run,0);setTimeout(run,120);setTimeout(run,350);});
+ const sel=document.getElementById('languageSelect');
+ if(sel)sel.addEventListener('change',()=>{setTimeout(run,0);setTimeout(run,120);setTimeout(run,350);});
+ const content=document.getElementById('sectionContent');
+ if(content&&window.MutationObserver)new MutationObserver(()=>{setTimeout(run,0);setTimeout(run,80);}).observe(content,{childList:true,subtree:true,characterData:true});
+ run();
+})();
+</script>
