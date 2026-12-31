@@ -1247,4 +1247,36 @@ translatePage(activeLanguage,document.body);
  }
 })();
 </script>
+
+<script>
+/* ETHIBINGO_SECTION_TRANSLATION_V4: translate the live cloned section after its
+   navigation renderer has finished replacing and refreshing the section DOM. */
+(function(){
+ const applyLiveSection=()=>{
+  const lang=document.getElementById('languageSelect')?.value||'en';
+  if(typeof window.__ethiBingoTranslatePage!=='function')return;
+  const screen=document.getElementById('sectionScreen');
+  const content=document.getElementById('sectionContent');
+  if(screen&&!screen.classList.contains('hidden'))window.__ethiBingoTranslatePage(lang,screen);
+  else if(content)window.__ethiBingoTranslatePage(lang,content);
+ };
+ document.addEventListener('click',event=>{
+  if(event.target.closest('#mainNavigation button[data-tab]')){
+   setTimeout(applyLiveSection,0);
+   setTimeout(applyLiveSection,80);
+  }
+ },true);
+ const content=document.getElementById('sectionContent');
+ if(content&&window.MutationObserver){
+  new MutationObserver(()=>setTimeout(applyLiveSection,0)).observe(content,{childList:true,subtree:true});
+ }
+ const select=document.getElementById('languageSelect');
+ if(select)select.addEventListener('change',()=>{
+  setTimeout(applyLiveSection,0);
+  setTimeout(applyLiveSection,80);
+ });
+ document.addEventListener('DOMContentLoaded',applyLiveSection,{once:true});
+})();
+</script>
+
 </body></html>
