@@ -1057,4 +1057,79 @@ renderRulePatterns();
   else init();
 })();
 </script>
+
+<script>
+/* ETHIBINGO_SECTION_TRANSLATION_V1: translate visible text in Wallet, Bonuses, Rules, History and Profile only. */
+(function(){
+  const translations={
+    'Demo wallet':'የሙከራ ዋሌት',
+    'Preview credits only. No deposits or payouts.':'የማሳያ ክሬዲት ብቻ። ገንዘብ ማስገባት ወይም ማውጣት አይቻልም።',
+    'Wallet':'ዋሌት','Deposit':'ገንዘብ አስገባ','Withdraw':'ገንዘብ አውጣ',
+    'Game Coins':'የጨዋታ ሳንቲሞች','Earn 1 coin when you finish a game.':'ጨዋታ ሲጨርሱ 1 ሳንቲም ያግኙ።',
+    'Your coin balance':'የሳንቲም ቀሪ ሂሳብ','Cash conversion':'ወደ ገንዘብ መቀየር','Locked':'ተቆልፏል',
+    'Conversion rate':'የመቀየሪያ መጠን',
+    '1 completed game = 1 coin. When your coins reach 1,000, they are automatically converted into ETB 1,000 and added to your game balance.':'1 የተጠናቀቀ ጨዋታ = 1 ሳንቲም። ሳንቲሞችዎ 1,000 ሲደርሱ በራስ-ሰር ወደ ETB 1,000 ይቀየራሉ እና ወደ ጨዋታ ሂሳብዎ ይጨመራሉ።',
+    '0 / 1,000 coins · Automatic conversion':'0 / 1,000 ሳንቲሞች · ራስ-ሰር መቀየር',
+    'Every 1,000 coins automatically adds ETB 1,000 to your game balance.':'በየ1,000 ሳንቲሞች ወደ ጨዋታ ሂሳብዎ ETB 1,000 በራስ-ሰር ይጨመራል።',
+    'Invite a Player':'ተጫዋች ይጋብዙ',
+    'Earn ETB 10 for each eligible player who joins through your personal invite link.':'በግል የግብዣ ሊንክዎ ለሚቀላቀል ብቁ ተጫዋች ሁሉ ETB 10 ያግኙ።',
+    'Referral reward':'የግብዣ ሽልማት','Successful invites':'የተሳኩ ግብዣዎች',
+    'Your personal invite link':'የግል ግብዣ ሊንክ','Copy link':'ሊንኩን ቅዳ',
+    'Generating your link…':'ሊንክዎ በመፈጠር ላይ…',
+    'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
+    'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'ለሙከራ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች ማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
+    'Game Rules & Winning Patterns':'የጨዋታ ህጎች እና የማሸነፊያ ቅርጾች',
+    'Horizontal Line':'አግድም መስመር','Complete any one full row across the card. Any of the 5 rows wins.':'በካርዱ ላይ ከአምስቱ ረድፎች አንዱን ሙሉ ያሟሉ። ከ5ቱ ረድፎች ማንኛውም ያሸንፋል።',
+    'Vertical Line':'ቁመታዊ መስመር','Complete any one full column down the card. Any of the 5 columns wins.':'በካርዱ ላይ ከአምስቱ አምዶች አንዱን ሙሉ ያሟሉ። ከ5ቱ አምዶች ማንኛውም ያሸንፋል።',
+    'Diagonal Lines':'ሰያፍ መስመሮች','Complete either diagonal from corner to corner.':'ከጥግ እስከ ጥግ ከሚሄዱት ሰያፍ መስመሮች አንዱን ያሟሉ።',
+    '4 Inner Corners':'4 ውስጣዊ ጥጎች','Complete the four cells surrounding the center square.':'በመሃል ካሬው ዙሪያ ያሉትን አራት ሳጥኖች ያሟሉ።',
+    '4 Outer Corners':'4 ውጫዊ ጥጎች','Complete all four corner cells at the edges of the card.':'በካርዱ ጠርዞች ላይ ያሉትን አራት የጥግ ሳጥኖች በሙሉ ያሟሉ።',
+    'Complete any ONE of these patterns to win. Full House is not required.':'ለማሸነፍ ከእነዚህ ቅርጾች ማንኛውንም አንዱን ማሟላት በቂ ነው። ሙሉ ካርድ ማሟላት አያስፈልግም።',
+    'Game History':'የጨዋታ ታሪክ','No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።',
+    'Profile':'መገለጫ','Player':'ተጫዋች','Not logged in':'ገብተው አልገቡም',
+    'Your account is connected to Supabase. ':'መለያዎ ከSupabase ጋር ተገናኝቷል። ',
+    'Log Out':'ውጣ'
+  };
+  function init(){
+    const select=document.getElementById('languageSelect');
+    const roots=['walletTab','bonusTab','rulesTab','historyTab','profileTab'].map(id=>document.getElementById(id)).filter(Boolean);
+    const originals=new WeakMap();
+    function apply(){
+      const am=!!(select&&select.value==='am');
+      roots.forEach(root=>{
+        const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+        let node;
+        while((node=walker.nextNode())){
+          if(!originals.has(node))originals.set(node,node.nodeValue);
+          const original=originals.get(node);
+          const key=original.trim();
+          if(!key)continue;
+          const translated=am?translations[key]:undefined;
+          const lead=original.match(/^\\s*/)?.[0]||'';
+          const tail=original.match(/\\s*$/)?.[0]||'';
+          const next=am&&translated!==undefined?lead+translated+tail:original;
+          if(node.nodeValue!==next)node.nodeValue=next;
+        }
+        const elements=[root,...root.querySelectorAll('*')];
+        elements.forEach(el=>{
+          ['aria-label','title'].forEach(attr=>{
+            const value=el.getAttribute(attr);
+            if(value===null)return;
+            const key='__sectionOriginal_'+attr;
+            if(!el.hasAttribute(key))el.setAttribute(key,value);
+            const original=el.getAttribute(key);
+            if(am&&translations[original]!==undefined)el.setAttribute(attr,translations[original]);
+            else el.setAttribute(attr,original);
+          });
+        });
+      });
+    }
+    if(select)select.addEventListener('change',apply);
+    roots.forEach(root=>new MutationObserver(()=>apply()).observe(root,{childList:true,subtree:true}));
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
 </body></html>
