@@ -1001,9 +1001,26 @@ renderRulePatterns();
     }else if(s.screen==='cards'&&room){
      $('roomTitle').textContent=`${room.name} · ETB ${room.stake} per card`;
      $('autoMarkerToggle').checked=autoMarker;show('cards');renderCards();updateSelectionSummary();startTimer();
+    }else if(s.screen==='sectionScreen'&&s.section&&s.section!=='gameTab'&&$id(s.section)){
+     room=null;cardNo=null;pendingCardNo=null;selectedCardNos=[];playerCards=[];card=null;called=[];
+     autoMarker=true;manualMarked=new Set(['FREE']);
+     const tab=s.section,source=$id(tab),content=$id('sectionContent');
+     try{
+      localStorage.setItem('ehioBingoLastSection',tab);
+      document.querySelectorAll('#mainNavigation button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      $id('sectionTitle').textContent=({walletTab:'Wallet',bonusTab:'Game Bonus',rulesTab:'Game Rules',historyTab:'Game History',profileTab:'Profile'})[tab]||tab;
+      content.innerHTML=source.innerHTML;show('sectionScreen');
+      if(tab==='walletTab')updateBalance();
+      if(tab==='bonusTab')renderBonus();
+      if(tab==='historyTab')renderHistory();
+      if(typeof translatePage==='function')translatePage(activeLanguage,$id('sectionScreen'));
+     }catch(err){console.warn('Could not restore last section',err);show('home')}
     }else{
      room=null;cardNo=null;pendingCardNo=null;selectedCardNos=[];playerCards=[];card=null;called=[];
-     autoMarker=true;manualMarked=new Set(['FREE']);show('home');
+     autoMarker=true;manualMarked=new Set(['FREE']);
+     document.querySelectorAll('#mainNavigation button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='gameTab'));
+     try{localStorage.setItem('ehioBingoLastSection','gameTab')}catch(e){}
+     show('home');
     }
    }else{
     // A genuinely new app launch starts fresh, while keeping account data and game history.
@@ -1043,9 +1060,10 @@ renderRulePatterns();
  function normalizePhone(value){let v=value.trim().replace(/[\s()-]/g,'');if(/^\+25109\d{8}$/.test(v))v='+251'+v.slice(5);else if(/^09\d{8}$/.test(v))v='+251'+v.slice(1);else if(/^9\d{8}$/.test(v))v='+251'+v;return v;}
  phoneInput.addEventListener('input',()=>{if(!phoneInput.value.startsWith('+251'))phoneInput.value='+251'+phoneInput.value.replace(/^\+?/,'').replace(/^251/,'');if(phoneInput.value.length>14)phoneInput.value=phoneInput.value.slice(0,14);});
  phoneInput.addEventListener('focus',()=>{if(!phoneInput.value)phoneInput.value='+251';});
- function enterGame(user){if(!user||entering)return;entering=true;gate.classList.add('hidden');const phone=(user.user_metadata&&user.user_metadata.phone)||user.phone||'Player',p=document.getElementById('authenticatedPlayer'),id=document.getElementById('authenticatedPlayerId');if(p)p.textContent=phone;if(id)id.textContent=String(user.id||'').slice(0,8).toUpperCase();const b=document.getElementById('balance');if(b)b.textContent='ETB 0.00';if(typeof updateBalance==='function')updateBalance();entering=false;}
+ function resetNavigationToGame(){const nav=document.getElementById('mainNavigation');if(nav)nav.querySelectorAll('button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='gameTab'));try{localStorage.setItem('ehioBingoLastSection','gameTab')}catch(e){}if(typeof show==='function')show('home');}
+  function enterGame(user){if(!user||entering)return;entering=true;gate.classList.add('hidden');const phone=(user.user_metadata&&user.user_metadata.phone)||user.phone||'Player',p=document.getElementById('authenticatedPlayer'),id=document.getElementById('authenticatedPlayerId');if(p)p.textContent=phone;if(id)id.textContent=String(user.id||'').slice(0,8).toUpperCase();const b=document.getElementById('balance');if(b)b.textContent='ETB 0.00';if(typeof updateBalance==='function')updateBalance();entering=false;}
  loginTab.addEventListener('click',()=>setMode('login'));registerTab.addEventListener('click',()=>setMode('register'));
- form.addEventListener('submit',async e=>{e.preventDefault();const phone=normalizePhone(phoneInput.value),password=passInput.value;if(!/^\+2519\d{8}$/.test(phone)){message.textContent='Enter a valid Ethiopian mobile number, for example 09XXXXXXXX.';return;}if(password.length<8){message.textContent='Use a password with at least 8 characters.';return;}if(mode==='register'&&password!==confirmInput.value){message.textContent='The passwords do not match.';return;}submit.disabled=true;submit.textContent=mode==='register'?'Creating account…':'Logging in…';try{const internalEmail=phone.replace(/\D/g,'')+'@players.ethibingo.com';if(mode==='register'){const {data,error}=await client.auth.signUp({email:internalEmail,password,options:{data:{phone}}});if(error)throw error;if(!data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email in Authentication → Sign In / Providers → Email, then log in.';return;}enterGame(data.user);}else{const {data,error}=await client.auth.signInWithPassword({email:internalEmail,password});if(error)throw error;enterGame(data.user);}}catch(err){const raw=(err&&err.message)||'Something went wrong.';if(/already registered|already exists|user already/i.test(raw))message.textContent='This phone number is already registered. Please use Log In.';else if(/invalid login credentials/i.test(raw))message.textContent='Phone number or password is incorrect. If you are new, choose Register.';else message.textContent=raw;}finally{submit.disabled=false;submit.textContent=mode==='register'?'Create Account':'Log In';}});
+ form.addEventListener('submit',async e=>{e.preventDefault();const phone=normalizePhone(phoneInput.value),password=passInput.value;if(!/^\+2519\d{8}$/.test(phone)){message.textContent='Enter a valid Ethiopian mobile number, for example 09XXXXXXXX.';return;}if(password.length<8){message.textContent='Use a password with at least 8 characters.';return;}if(mode==='register'&&password!==confirmInput.value){message.textContent='The passwords do not match.';return;}submit.disabled=true;submit.textContent=mode==='register'?'Creating account…':'Logging in…';try{const internalEmail=phone.replace(/\D/g,'')+'@players.ethibingo.com';if(mode==='register'){const {data,error}=await client.auth.signUp({email:internalEmail,password,options:{data:{phone}}});if(error)throw error;if(!data.session){message.textContent='Account created, but email confirmation is enabled in Supabase. Disable Confirm email in Authentication → Sign In / Providers → Email, then log in.';return;}enterGame(data.user);resetNavigationToGame();}else{const {data,error}=await client.auth.signInWithPassword({email:internalEmail,password});if(error)throw error;enterGame(data.user);resetNavigationToGame();}}catch(err){const raw=(err&&err.message)||'Something went wrong.';if(/already registered|already exists|user already/i.test(raw))message.textContent='This phone number is already registered. Please use Log In.';else if(/invalid login credentials/i.test(raw))message.textContent='Phone number or password is incorrect. If you are new, choose Register.';else message.textContent=raw;}finally{submit.disabled=false;submit.textContent=mode==='register'?'Create Account':'Log In';}});
  // Profile is cloned into the visible section; capture clicks before other handlers.
  async function performEthiBingoLogout(button){
   if(button&&button.dataset.loggingOut==='true')return;
