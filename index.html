@@ -1016,7 +1016,7 @@ renderRulePatterns();
       });
       document.documentElement.lang=lang;
     }
-    if(select)select.onchange=apply;
+    if(select)select.addEventListener('change',apply);
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
