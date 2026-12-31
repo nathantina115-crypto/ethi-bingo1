@@ -951,7 +951,10 @@ renderRulePatterns();
  function snapshot(){
   try{
    saveCurrentRoomGame();
-   const state={version:4,at:Date.now(),screen:visibleScreen(),section:localStorage.getItem('ehioBingoLastSection')||'gameTab',
+   const currentScreen=visibleScreen();
+   const activeTab=document.querySelector('#mainNavigation button[data-tab].active');
+   const savedSection=currentScreen==='sectionScreen'&&activeTab?activeTab.dataset.tab:(localStorage.getItem('ehioBingoLastSection')||'gameTab');
+   const state={version:4,at:Date.now(),screen:currentScreen,section:savedSection,
     balance,bonusCoins,totalCoinConversions,referralCount,gameCoinAwarded,
     room:room?{id:room.id,name:room.name,stake:room.stake}:null,
     cardNo,pendingCardNo,selectedCardNos:[...selectedCardNos],timer,roomCountdown,
