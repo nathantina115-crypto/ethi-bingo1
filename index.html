@@ -290,7 +290,7 @@ function showWalletPaymentMethods(flow){
  </div>`;
  translatePage(activeLanguage,$('sectionContent'));
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const clicked=e.target instanceof Element?e.target:e.target?.parentElement;
  if(!clicked)return;
  const backToWallet=clicked.closest('#backToWallet,#backToPaymentMethods,[data-action="back-wallet"]');
