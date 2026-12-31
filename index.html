@@ -766,6 +766,16 @@ Object.assign(languageText.am,{
  'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።'
 });
 window.languageText=languageText;
+function rebuildEnglishTranslationLookup(){
+ englishByTranslation.clear();
+ for(const dict of Object.values(languageText)){
+  for(const [english,translated] of Object.entries(dict||{})){
+   if(typeof translated==='string'&&!englishByTranslation.has(translated.trim())) englishByTranslation.set(translated.trim(),english);
+  }
+ }
+}
+window.__ethiBingoRefreshTranslationDictionary=rebuildEnglishTranslationLookup;
+rebuildEnglishTranslationLookup();
 function translatePage(lang,root=document.body){
  const dict=languageText[lang]||{};
  if(!root)return;
@@ -1222,6 +1232,7 @@ const am=window.languageText.am||(window.languageText.am={});
   select.dispatchEvent(new Event('change',{bubbles:true}));
  }
 
+ if(typeof window.__ethiBingoRefreshTranslationDictionary==='function')window.__ethiBingoRefreshTranslationDictionary();
  if(typeof window.__ethiBingoSetLanguage==='function'){
   const select=document.getElementById('languageSelect');
   window.__ethiBingoSetLanguage(select && select.value==='am'?'am':'en');
