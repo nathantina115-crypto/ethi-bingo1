@@ -1001,7 +1001,7 @@ renderRulePatterns();
     }else if(s.screen==='cards'&&room){
      $('roomTitle').textContent=`${room.name} · ETB ${room.stake} per card`;
      $('autoMarkerToggle').checked=autoMarker;show('cards');renderCards();updateSelectionSummary();startTimer();
-    }else if(s.screen==='sectionScreen'&&s.section&&s.section!=='gameTab'&&$id(s.section)){
+    }else if(s.section&&s.section!=='gameTab'&&$id(s.section)){
      room=null;cardNo=null;pendingCardNo=null;selectedCardNos=[];playerCards=[];card=null;called=[];
      autoMarker=true;manualMarked=new Set(['FREE']);
      const tab=s.section,source=$id(tab),content=$id('sectionContent');
