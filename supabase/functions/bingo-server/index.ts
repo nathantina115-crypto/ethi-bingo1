@@ -71,6 +71,9 @@ Deno.serve(async (req) => {
   if (!action) return reply({ success: true, message: "Bingo server authenticated", user_id: auth.user.id });
 
   if (action === "wallet_submit") {
+    const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+    const adminChatId = Deno.env.get("TELEGRAM_ADMIN_CHAT_ID");
+    if (!token || !adminChatId) return reply({ error: "Admin Telegram notifications are not configured yet." }, 503);
     const type = String(input.request_type ?? "");
     const method = String(input.payment_method ?? "");
     const amount = Number(input.amount);
@@ -80,16 +83,6 @@ Deno.serve(async (req) => {
     });
     if (error) return reply({ error: error.message }, 400);
 
-    const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-    const adminChatId = Deno.env.get("TELEGRAM_ADMIN_CHAT_ID");
-    if (!token || !adminChatId) {
-      // Do not leave a request silently pending if notifications are not configured.
-      await db.from("miniapp_wallet_requests").delete().eq("id", data.id).eq("user_id", auth.user.id);
-      if (type === "withdraw") {
-        await db.rpc("miniapp_wallet_admin_action", { p_request: data.id, p_action: "reject" });
-      }
-      return reply({ error: "Admin Telegram notifications are not configured yet. Please contact support." }, 503);
-    }
     const { data: profile } = await db.from("miniapp_player_profiles")
       .select("player_number,phone").eq("user_id", auth.user.id).maybeSingle();
     const label = type === "deposit" ? "DEPOSIT REQUEST" : "WITHDRAWAL REQUEST";
