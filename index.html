@@ -255,31 +255,14 @@ function animateShakerBalls(now){
 }
 const sectionNames={gameTab:'Game',bonusTab:'Game Bonus',walletTab:'Wallet',rulesTab:'Game Rules',historyTab:'Game History',profileTab:'Profile'};
 let selectedPaymentMethod='';
-function refreshActiveLanguage(){
- try{
-  const saved=localStorage.getItem('ehioBingoLanguage');
-  if(saved==='en'||saved==='am')activeLanguage=saved;
- }catch(e){}
- const picker=$('languageSelect');
- if(picker&&picker.value!==activeLanguage)picker.value=activeLanguage;
-}
 function showWalletMethods(){
- refreshActiveLanguage();
- // Restore the wallet template to English before making a fresh visible copy.
+ // Always clone the English source, then translate the visible copy.
  translatePage('en',$('walletTab'));
  $('sectionTitle').textContent='Wallet';
  $('sectionContent').innerHTML=$('walletTab').innerHTML;
- show('sectionScreen');
  translatePage(activeLanguage,$('sectionScreen'));
 }
-window.__ethiBingoBackToWallet=function(){
- showWalletMethods();
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='walletTab'));
- try{localStorage.setItem('ehioBingoLastSection','walletTab')}catch(e){}
- return false;
-};
 function showWalletPaymentMethods(flow){
- refreshActiveLanguage();
  const isDeposit=flow==='deposit';
  const title=isDeposit?'Deposit':'Withdraw';
  const methods=[
@@ -296,7 +279,7 @@ function showWalletPaymentMethods(flow){
  })[key];
  $('sectionTitle').textContent=title;
  $('sectionContent').innerHTML=`<div class="panel">
-  <button type="button" class="back" id="backToWallet" onclick="return window.__ethiBingoBackToWallet()">← Back to Wallet</button>
+  <button class="back" id="backToWallet">← Back to Wallet</button>
   <h3>${title}</h3>
   <p class="muted">${isDeposit?'Choose how you want to add money to your game balance.':'Choose where you want to receive your withdrawal.'}</p>
   <div class="payment-methods">${methods.map(([name,key])=>`<button class="payment-method" data-method="${name}" data-flow="${flow}"><span class="payment-logo">${logo(key)}<strong>${name}</strong></span><small>${isDeposit?(name==='CBE Account'?'Bank transfer deposit':'Deposit with '+name):(name==='CBE Account'?'Bank transfer withdrawal':'Withdraw to '+name)}</small></button>`).join('')}</div>
@@ -321,7 +304,7 @@ document.addEventListener('click',e=>{
   $('sectionTitle').textContent=(flow==='deposit'?'Deposit · ':'Withdraw · ')+method;
   const isDeposit=flow==='deposit';
   $('sectionContent').innerHTML=`<div class="panel">
-   <button type="button" class="back" id="backToWallet" onclick="return window.__ethiBingoBackToWallet()">← Back to Wallet</button>
+   <button type="button" class="back" id="backToWallet">← Back to Wallet</button>
    ${isDeposit && (method==='Telebirr' || method==='CBE Birr' || method==='M-Pesa' || method==='CBE Account') ? `<div class="deposit-number-box"><div><span class="deposit-number-label">${method==='CBE Account'?'CBE account number':method+' deposit number'}</span><strong class="deposit-number-value">${method==='M-Pesa'?'0704035162':method==='CBE Account'?'1000419828762':'0983918717'}</strong></div><button type="button" class="copy-deposit-number" data-copy-payment="${method==='M-Pesa'?'0704035162':method==='CBE Account'?'1000419828762':'0983918717'}" aria-label="Copy ${method} deposit number"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>` : ''}
    <h3>${isDeposit?'Deposit with':'Withdraw to'} ${method}</h3>
    <p class="muted">${isDeposit?'Enter the amount you want to deposit.':'Enter the amount and your receiving account details.'}</p>
@@ -351,7 +334,6 @@ document.addEventListener('click',e=>{
 });
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
- refreshActiveLanguage();
  const tab=b.dataset.tab;
  try{localStorage.setItem('ehioBingoLastSection',tab)}catch(e){}
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
