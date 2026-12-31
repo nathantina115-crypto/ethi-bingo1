@@ -821,9 +821,31 @@ window.__ethiBingoSetLanguage=function(lang){
  activeLanguage=(lang==='am'||lang==='en')?lang:'en';
  try{localStorage.setItem('ehioBingoLanguage',activeLanguage)}catch(e){}
  if(languageSelect&&languageSelect.value!==activeLanguage)languageSelect.value=activeLanguage;
+
+ // Translate the original section templates first. The visible section is a
+ // cloned copy, so refresh that copy from its template whenever its language changes.
  translatePage(activeLanguage,document.body);
- // Re-apply the global language to every section template and the visible section.
- document.querySelectorAll('#walletTab,#bonusTab,#rulesTab,#historyTab,#profileTab,#sectionScreen').forEach(root=>translatePage(activeLanguage,root));
+ const sectionIds=['walletTab','bonusTab','rulesTab','historyTab','profileTab'];
+ sectionIds.forEach(id=>{const source=document.getElementById(id);if(source)translatePage(activeLanguage,source);});
+
+ const screen=document.getElementById('sectionScreen');
+ const content=document.getElementById('sectionContent');
+ const title=document.getElementById('sectionTitle');
+ let currentTab='gameTab';
+ try{currentTab=localStorage.getItem('ehioBingoLastSection')||'gameTab'}catch(e){}
+ const source=document.getElementById(currentTab);
+ const isSectionVisible=!!(screen&&!screen.classList.contains('hidden')&&content&&source);
+ const titleText=title?(title.textContent||'').trim():'';
+ const walletSubscreen=currentTab==='walletTab'&&titleText!=='Wallet'&&titleText!=='ዋሌት';
+ if(isSectionVisible&&!walletSubscreen){
+  content.innerHTML=source.innerHTML;
+  translatePage(activeLanguage,screen);
+  const englishTitle=sectionNames[currentTab]||currentTab;
+  if(title)title.textContent=(languageText[activeLanguage]||{})[englishTitle]||englishTitle;
+  if(currentTab==='walletTab'&&typeof updateBalance==='function')updateBalance();
+  if(currentTab==='bonusTab'&&typeof renderBonus==='function')renderBonus();
+  if(currentTab==='historyTab'&&typeof renderHistory==='function')renderHistory();
+ }
  if(window.updateBonusTranslations)window.updateBonusTranslations();
 };
 if(languageSelect){
