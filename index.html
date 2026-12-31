@@ -1142,13 +1142,8 @@ const am=window.languageText.am||(window.languageText.am={});
  }
 })();
 </script>
-</body></html>
-
-
-
 <script>
-<script>
-/* ETHIBINGO_AMHARIC_SECTION_COPY_V3: exact missing section strings. */
+/* Amharic dictionary additions for the five non-game sections. */
 (function(){
  if(!window.languageText) return;
  Object.assign(window.languageText.am,{
@@ -1205,12 +1200,7 @@ const am=window.languageText.am||(window.languageText.am={});
   const lang=document.getElementById('languageSelect')?.value||'en';
   window.__ethiBingoSetLanguage(lang);
  }
-})();
-</script>
-<script>
-/* ETHIBINGO_AMHARIC_SECTION_DICTIONARY_V7
-   Fill missing copy used by Wallet, Bonuses, Rules, History and Profile. */
-(function(){
+
  if(!window.languageText) return;
  const am=window.languageText.am||(window.languageText.am={});
  Object.assign(am,{
@@ -1254,47 +1244,11 @@ const am=window.languageText.am||(window.languageText.am={});
   if(typeof window.__ethiBingoSetLanguage==='function')window.__ethiBingoSetLanguage(lang);
   select.dispatchEvent(new Event('change',{bubbles:true}));
  }
-})();
-</script>
-/* ETHIBINGO_CLEAN_GLOBAL_LANGUAGE_CONTROLLER
-   Use the original dictionary/translator only; avoid competing observers. */
-(function(){
- 'use strict';
- const select=document.getElementById('languageSelect');
- if(!select || typeof window.__ethiBingoSetLanguage!=='function') return;
- const getLang=()=>select.value==='am'?'am':'en';
- const applyVisible=()=>{
-  const lang=getLang();
-  if(typeof window.__ethiBingoTranslatePage==='function'){
-   const screen=document.getElementById('sectionScreen');
-   const content=document.getElementById('sectionContent');
-   if(screen && !screen.classList.contains('hidden')) window.__ethiBingoTranslatePage(lang,screen);
-   else if(content) window.__ethiBingoTranslatePage(lang,content);
-  }
-  const names={
-   walletTab:{en:'Wallet',am:'ዋሌት'},
-   bonusTab:{en:'Bonuses',am:'ቦነሶች'},
-   rulesTab:{en:'Rules',am:'ደንቦች'},
-   historyTab:{en:'History',am:'ታሪክ'},
-   profileTab:{en:'Profile',am:'መገለጫ'}
-  };
-  const active=document.querySelector('#mainNavigation button.active[data-tab]')?.dataset.tab;
-  const title=document.getElementById('sectionTitle');
-  if(title && names[active]) title.textContent=names[active][lang];
- };
- select.addEventListener('change',()=>{
-  window.__ethiBingoSetLanguage(getLang());
-  applyVisible();
- });
- const nav=document.getElementById('mainNavigation');
- if(nav) nav.addEventListener('click',()=>{setTimeout(applyVisible,0);setTimeout(applyVisible,80);},true);
- const content=document.getElementById('sectionContent');
- if(content && window.MutationObserver){
-  new MutationObserver(()=>setTimeout(applyVisible,0)).observe(content,{childList:true,subtree:true});
+
+ if(typeof window.__ethiBingoSetLanguage==='function'){
+  const select=document.getElementById('languageSelect');
+  window.__ethiBingoSetLanguage(select&&select.value==='am'?'am':'en');
  }
- const saved=(()=>{try{return localStorage.getItem('ehioBingoLanguage')}catch(e){return null}})();
- if(saved==='am'||saved==='en') select.value=saved;
- window.__ethiBingoSetLanguage(getLang());
- applyVisible();
 })();
 </script>
+</body></html>
