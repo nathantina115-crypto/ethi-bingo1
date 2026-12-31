@@ -59,10 +59,14 @@ begin
   select color_index into v_color from public.miniapp_bingo_card_selections
    where room_id=p_room and round_id=r.round_id and user_id=p_user limit 1;
   if v_color is null then
-    select coalesce(max(color_index),-1)+1 into v_color
-      from (select distinct user_id,color_index from public.miniapp_bingo_card_selections
-       where room_id=p_room and round_id=r.round_id) q;
-    v_color:=mod(v_color,12);
+    select mod((select count(*)-1 from (
+      select user_id from public.miniapp_bingo_players where room_id=p_room
+      order by joined_at,user_id
+    ) participants where user_id in (
+      select user_id from public.miniapp_bingo_players where room_id=p_room
+    ) and user_id <= p_user),12) into v_color;
+    -- Stable fallback when UUID ordering and join order differ.
+    if v_color is null or v_color<0 then v_color:=0; end if;
   end if;
 
   for v_card in select (x->>'number')::integer from jsonb_array_elements(p_cards) x loop
