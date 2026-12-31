@@ -304,7 +304,7 @@ document.addEventListener('click',e=>{
   $('sectionTitle').textContent=(flow==='deposit'?'Deposit · ':'Withdraw · ')+method;
   const isDeposit=flow==='deposit';
   $('sectionContent').innerHTML=`<div class="panel">
-   <button class="back" id="backToPaymentMethods">← Back to Wallet</button>
+   <button type="button" class="back" id="backToWallet">← Back to Wallet</button>
    ${isDeposit && (method==='Telebirr' || method==='CBE Birr' || method==='M-Pesa' || method==='CBE Account') ? `<div class="deposit-number-box"><div><span class="deposit-number-label">${method==='CBE Account'?'CBE account number':method+' deposit number'}</span><strong class="deposit-number-value">${method==='M-Pesa'?'0704035162':method==='CBE Account'?'1000419828762':'0983918717'}</strong></div><button type="button" class="copy-deposit-number" data-copy-payment="${method==='M-Pesa'?'0704035162':method==='CBE Account'?'1000419828762':'0983918717'}" aria-label="Copy ${method} deposit number"><svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>` : ''}
    <h3>${isDeposit?'Deposit with':'Withdraw to'} ${method}</h3>
    <p class="muted">${isDeposit?'Enter the amount you want to deposit.':'Enter the amount and your receiving account details.'}</p>
@@ -319,8 +319,8 @@ document.addEventListener('click',e=>{
  }
  const walletFlow=e.target.closest('[data-wallet-flow]');
  if(walletFlow){showWalletPaymentMethods(walletFlow.dataset.walletFlow);return;}
- if(e.target.id==='backToWallet'){showWalletMethods();return;}
- if(e.target.id==='backToPaymentMethods')showWalletPaymentMethods(selectedPaymentMethod && $('sectionTitle').textContent.startsWith('Withdraw')?'withdraw':'deposit');
+ const backToWallet=e.target.closest('#backToWallet,#backToPaymentMethods');
+ if(backToWallet){showWalletMethods();return;}
  if(e.target.id==='reset'){
   balance=1000;bonusCoins=0;totalCoinConversions=0;referralCount=0;gameCoinAwarded=false;renderBonus();room=null;cardNo=null;pendingCards=[];history=[];renderHistory();clearInterval(timerLoop);clearInterval(drawLoop);updateBalance();showWalletMethods();toast('Demo reset');return;
  }
@@ -1087,54 +1087,4 @@ Object.assign(languageText.am,{
 translatePage(activeLanguage,document.body);
 </script>
 
-<script>
-/* ETHIBINGO_LANGUAGE_AND_WALLET_BACK_V3
-   Keep the canonical translator connected to the language selector and make
-   every payment-screen back control return to the main Wallet section. */
-(function(){
-  function applySelectedLanguage(){
-    const select=document.getElementById('languageSelect');
-    const lang=select&&select.value==='am'?'am':'en';
-    if(typeof window.__ethiBingoSetLanguage==='function'){
-      window.__ethiBingoSetLanguage(lang);
-    }else if(typeof window.__ethiBingoTranslatePage==='function'){
-      window.__ethiBingoTranslatePage(lang,document.body);
-    }
-    if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
-  }
-  function init(){
-    const select=document.getElementById('languageSelect');
-    if(select){
-      select.addEventListener('change',applySelectedLanguage);
-      applySelectedLanguage();
-    }
-  }
-  document.addEventListener('click',function(event){
-    const back=event.target&&event.target.closest
-      ?event.target.closest('#backToWallet,#backToPaymentMethods'):null;
-    if(!back)return;
-    event.preventDefault();
-    event.stopPropagation();
-    if(typeof showWalletMethods==='function'){
-      showWalletMethods();
-    }else{
-      const source=document.getElementById('walletTab');
-      const title=document.getElementById('sectionTitle');
-      const content=document.getElementById('sectionContent');
-      if(source&&title&&content){
-        title.textContent='Wallet';
-        content.innerHTML=source.innerHTML;
-        if(typeof window.__ethiBingoTranslatePage==='function'){
-          window.__ethiBingoTranslatePage(document.getElementById('languageSelect')?.value==='am'?'am':'en',content);
-        }
-      }
-    }
-    document.querySelectorAll('[data-tab]').forEach(button=>{
-      button.classList.toggle('active',button.dataset.tab==='walletTab');
-    });
-  },true);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
-  else init();
-})();
-</script>
 </body></html>
