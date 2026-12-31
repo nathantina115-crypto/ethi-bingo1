@@ -1098,7 +1098,7 @@ renderRulePatterns();
    performEthiBingoLogout(button);
   }
  },true);
- client.auth.getSession().then(({data,error})=>{if(error){message.textContent=error.message;gate.classList.remove('hidden');return;}if(data.session)enterGame(data.session.user);else gate.classList.remove('hidden');});
+ client.auth.getSession().then(({data,error})=>{if(error){message.textContent=error.message;gate.classList.remove('hidden');return;}if(data.session){enterGame(data.session.user);const navEntry=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(navEntry&&navEntry.type==='reload'){let savedTab='gameTab';try{savedTab=localStorage.getItem('ehioBingoLastSection')||'gameTab';}catch(e){}if(savedTab!=='gameTab'){const savedButton=document.querySelector('#mainNavigation button[data-tab=\"'+savedTab+'\"]');if(savedButton)savedButton.click();}}}else gate.classList.remove('hidden');});
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){entering=false;gate.classList.remove('hidden');setMode('login');form.reset();}else if(session)enterGame(session.user);});setMode('login');
 })();
 </script>
