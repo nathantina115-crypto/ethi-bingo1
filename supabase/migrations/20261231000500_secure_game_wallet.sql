@@ -17,6 +17,7 @@ declare
   v_balance numeric;
   v_card integer;
   v_color integer;
+  v_round_id bigint;
 begin
   if jsonb_typeof(p_cards)<>'array' or jsonb_array_length(p_cards)>10 then
     raise exception 'Choose between 0 and 10 cards';
@@ -38,24 +39,25 @@ begin
     raise exception 'Join the room first';
   end if;
 
+  v_round_id := v_round_id + 1; -- selections belong to the round that starts after this waiting period
   v_stake := case p_room when 1 then 10 when 2 then 20 when 3 then 25 when 4 then 50
     when 5 then 100 when 6 then 200 when 7 then 500 when 8 then 1000 end;
   select count(*) into v_old_count from public.miniapp_bingo_card_selections
-    where room_id=p_room and round_id=r.round_id and user_id=p_user;
+    where room_id=p_room and round_id=v_round_id and user_id=p_user;
   v_new_count := jsonb_array_length(p_cards);
   v_add := (select count(*) from jsonb_array_elements(p_cards) x
     where not exists(select 1 from public.miniapp_bingo_card_selections s
-      where s.room_id=p_room and s.round_id=r.round_id and s.user_id=p_user
+      where s.room_id=p_room and s.round_id=v_round_id and s.user_id=p_user
         and s.card_number=(x->>'number')::integer));
   v_remove := (select count(*) from public.miniapp_bingo_card_selections s
-    where s.room_id=p_room and s.round_id=r.round_id and s.user_id=p_user
+    where s.room_id=p_room and s.round_id=v_round_id and s.user_id=p_user
       and not exists(select 1 from jsonb_array_elements(p_cards) x
         where (x->>'number')::integer=s.card_number));
 
   if exists (
     select 1 from public.miniapp_bingo_card_selections s
     join jsonb_array_elements(p_cards) x on s.card_number=(x->>'number')::integer
-    where s.room_id=p_room and s.round_id=r.round_id and s.user_id<>p_user
+    where s.room_id=p_room and s.round_id=v_round_id and s.user_id<>p_user
   ) then raise exception 'One or more cards have already been selected by another player'; end if;
 
   if v_add>0 then
@@ -66,7 +68,7 @@ begin
     if not found then raise exception 'Insufficient wallet balance for selected cards'; end if;
     insert into public.miniapp_wallet_ledger(user_id,amount,transaction_type,reference_id,note)
       values(p_user,-(v_add*v_stake),'game_stake',
-        'stake:'||p_room||':'||r.round_id||':'||gen_random_uuid()::text,
+        'stake:'||p_room||':'||v_round_id||':'||gen_random_uuid()::text,
         'Card stake for room '||p_room);
   end if;
 
@@ -75,14 +77,14 @@ begin
       where user_id=p_user returning balance into v_balance;
     insert into public.miniapp_wallet_ledger(user_id,amount,transaction_type,reference_id,note)
       values(p_user,(v_remove*v_stake),'game_refund',
-        'refund:'||p_room||':'||r.round_id||':'||gen_random_uuid()::text,
+        'refund:'||p_room||':'||v_round_id||':'||gen_random_uuid()::text,
         'Unselected card refund for room '||p_room);
   end if;
 
   delete from public.miniapp_bingo_card_selections
-    where room_id=p_room and round_id=r.round_id and user_id=p_user;
+    where room_id=p_room and round_id=v_round_id and user_id=p_user;
   select color_index into v_color from public.miniapp_bingo_card_selections
-    where room_id=p_room and round_id=r.round_id and user_id=p_user limit 1;
+    where room_id=p_room and round_id=v_round_id and user_id=p_user limit 1;
   if v_color is null then
     select mod(count(*)::integer,12) into v_color
       from (select distinct user_id from public.miniapp_bingo_players
@@ -90,7 +92,7 @@ begin
   end if;
   for v_card in select (x->>'number')::integer from jsonb_array_elements(p_cards) x loop
     insert into public.miniapp_bingo_card_selections(room_id,round_id,card_number,user_id,color_index)
-      values(p_room,r.round_id,v_card,p_user,coalesce(v_color,0));
+      values(p_room,v_round_id,v_card,p_user,coalesce(v_color,0));
   end loop;
 
   update public.miniapp_bingo_players p set cards=coalesce((
@@ -99,13 +101,13 @@ begin
   where p.room_id=p_room and p.user_id=p_user;
 
   select balance into v_balance from public.miniapp_player_profiles where user_id=p_user;
-  return jsonb_build_object('room_id',p_room,'round_id',r.round_id,'balance',v_balance,
+  return jsonb_build_object('room_id',p_room,'round_id',v_round_id,'balance',v_balance,
     'selected_count',v_new_count,
     'selections',(select coalesce(jsonb_agg(jsonb_build_object(
       'card_number',card_number,'user_id',user_id,'color_index',color_index
     ) order by card_number),'[]'::jsonb)
       from public.miniapp_bingo_card_selections
-      where room_id=p_room and round_id=r.round_id));
+      where room_id=p_room and round_id=v_round_id));
 end $$;
 
 create or replace function public.miniapp_bingo_claim_and_pay(p_room integer,p_user uuid,p_card_number integer)
