@@ -1018,4 +1018,38 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_ROOM_LABELS_AM_V1: translate only the eight room-card labels. */
+(function(){
+  function init(){
+    const select=document.getElementById('languageSelect');
+    const roomLabels=['Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8'];
+    function apply(){
+      const am=!!(select&&select.value==='am');
+      document.querySelectorAll('#rooms .room').forEach(button=>{
+        const id=Number(button.dataset.roomId);
+        const smalls=button.querySelectorAll(':scope > small');
+        if(smalls[0])smalls[0].textContent=am?'ክፍል '+id:(roomLabels[id-1]||('Room '+id));
+        if(smalls[2])smalls[2].textContent=am?'የመግቢያ ክፍያ · 600 ካርዶች':'Entry stake · 600 cards';
+        if(smalls[3]){
+          const countdown=smalls[3].querySelector('[data-room-countdown]');
+          const prefix=am?'ቀጣዩ ጨዋታ ይጀምራል በ ':'NEXT GAME STARTS IN ';
+          if(countdown){
+            const first=smalls[3].firstChild;
+            if(first&&first.nodeType===Node.TEXT_NODE)first.nodeValue=prefix;
+            else smalls[3].insertBefore(document.createTextNode(prefix),countdown);
+          }else smalls[3].textContent=am?'ቀጣዩ ጨዋታ ይጀምራል':'NEXT GAME STARTS IN';
+        }
+      });
+    }
+    if(select)select.addEventListener('change',apply);
+    const rooms=document.getElementById('rooms');
+    if(rooms)new MutationObserver(apply).observe(rooms,{childList:true,subtree:true,characterData:true});
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
 </body></html>
