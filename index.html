@@ -1279,4 +1279,64 @@ translatePage(activeLanguage,document.body);
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_VISIBLE_SECTIONS_V5
+   Translate the actual section screen (including dynamically cloned content)
+   from the English source text. This intentionally includes bonus-copy nodes. */
+(function(){
+ const textSource=new WeakMap(), attrSource=new WeakMap();
+ function getDict(){return (window.languageText&&window.languageText.am)||{};}
+ function reverse(){
+  const map=new Map();
+  Object.entries(getDict()).forEach(([en,am])=>{
+   if(typeof am==='string'&&am.trim()&&!map.has(am.trim()))map.set(am.trim(),en);
+  });
+  return map;
+ }
+ function apply(){
+  const select=document.getElementById('languageSelect');
+  const lang=select&&select.value==='am'?'am':'en';
+  const dict=lang==='am'?getDict():null, rev=reverse();
+  const root=document.getElementById('sectionScreen');
+  if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   const parent=node.parentElement;
+   if(!parent||parent.closest('#authGate,script,style'))continue;
+   if(!textSource.has(node)){
+    const value=node.nodeValue||'',trim=value.trim();
+    const source=rev.get(trim)||trim;
+    textSource.set(node,(value.match(/^\s*/)?.[0]||'')+source+(value.match(/\s*$/)?.[0]||''));
+   }
+   const source=textSource.get(node),key=source.trim();
+   if(!key)continue;
+   const translated=dict&&dict[key];
+   node.nodeValue=translated===undefined?source:(source.match(/^\s*/)?.[0]||'')+translated+(source.match(/\s*$/)?.[0]||'');
+  }
+  const els=[root,...root.querySelectorAll('*')];
+  els.forEach(el=>{
+   if(el.closest&&el.closest('#authGate'))return;
+   ['placeholder','title','aria-label'].forEach(attr=>{
+    const value=el.getAttribute(attr);if(value===null)return;
+    let saved=attrSource.get(el);if(!saved){saved={};attrSource.set(el,saved);}
+    if(!(attr in saved))saved[attr]=rev.get(value.trim())||value.trim();
+    const source=saved[attr],translated=dict&&dict[source];
+    el.setAttribute(attr,translated===undefined?source:translated);
+   });
+  });
+ }
+ function schedule(){setTimeout(apply,0);setTimeout(apply,100);}
+ const select=document.getElementById('languageSelect');
+ if(select)select.addEventListener('change',schedule);
+ const nav=document.getElementById('mainNavigation');
+ if(nav)nav.addEventListener('click',schedule,true);
+ const content=document.getElementById('sectionContent');
+ if(content)new MutationObserver(schedule).observe(content,{childList:true,subtree:true,characterData:true});
+ window.addEventListener('load',schedule);
+ schedule();
+})();
+</script>
+
 </body></html>
