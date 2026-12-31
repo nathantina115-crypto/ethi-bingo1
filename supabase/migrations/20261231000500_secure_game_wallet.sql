@@ -39,7 +39,7 @@ begin
     raise exception 'Join the room first';
   end if;
 
-  v_round_id := v_round_id + 1; -- selections belong to the round that starts after this waiting period
+  v_round_id := r.round_id + 1; -- selections belong to the round that starts after this waiting period
   v_stake := case p_room when 1 then 10 when 2 then 20 when 3 then 25 when 4 then 50
     when 5 then 100 when 6 then 200 when 7 then 500 when 8 then 1000 end;
   select count(*) into v_old_count from public.miniapp_bingo_card_selections
