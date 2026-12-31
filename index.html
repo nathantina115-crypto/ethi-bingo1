@@ -689,7 +689,6 @@ function translatePage(lang,root=document.body){
  let node;
  while((node=walker.nextNode())){
   if(isAuth(node))continue;
-  if(node.parentElement?.closest('[data-bonus-copy]'))continue;
   if(!originalTextNodes.has(node))originalTextNodes.set(node,getEnglishSource(node.nodeValue));
   const original=originalTextNodes.get(node);
   const key=original.trim();
@@ -1338,7 +1337,7 @@ translatePage(activeLanguage,document.body);
  function apply(){
   const select=document.getElementById('languageSelect');
   const lang=select&&select.value==='am'?'am':'en';
-  const dict=lang==='am'?getDict():null, rev=reverse();
+  const dict=lang==='am'?getDict():{}, rev=reverse();
   const root=document.getElementById('sectionScreen');
   if(!root)return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
