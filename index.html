@@ -883,14 +883,20 @@ window.__ethiBingoSetLanguage=function(lang){
  const screen=document.getElementById('sectionScreen');
  const content=document.getElementById('sectionContent');
  const title=document.getElementById('sectionTitle');
+ // Prefer the actually selected navigation button; saved state can be stale.
  let currentTab='gameTab';
- try{currentTab=localStorage.getItem('ehioBingoLastSection')||'gameTab'}catch(e){}
+ const selectedNav=document.querySelector('#mainNavigation button[data-tab].active');
+ if(selectedNav&&selectedNav.dataset.tab)currentTab=selectedNav.dataset.tab;
+ else{try{currentTab=localStorage.getItem('ehioBingoLastSection')||'gameTab'}catch(e){}}
+ try{localStorage.setItem('ehioBingoLastSection',currentTab)}catch(e){}
  const source=document.getElementById(currentTab);
  const isSectionVisible=!!(screen&&!screen.classList.contains('hidden')&&content&&source);
  const titleText=title?(title.textContent||'').trim():'';
  const walletSubscreen=currentTab==='walletTab'&&titleText!=='Wallet'&&titleText!=='ዋሌት';
  if(isSectionVisible&&!walletSubscreen){
   content.innerHTML=source.innerHTML;
+  // Re-translate the newly cloned section and its containing screen.
+  translatePage(activeLanguage,content);
   translatePage(activeLanguage,screen);
   const englishTitle=sectionNames[currentTab]||currentTab;
   if(title)title.textContent=(languageText[activeLanguage]||{})[englishTitle]||englishTitle;
