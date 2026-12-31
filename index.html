@@ -127,7 +127,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 })();
 </script>
 </head><body>
-<header><div class="brand">🎯 Ethi-Bingo</div><div style="display:flex;align-items:center;gap:8px"><label for="languageSelect" style="font-size:11px;color:#cbd8ef">🌐</label><select id="languageSelect" onchange="window.__ethiBingoSetLanguage&&window.__ethiBingoSetLanguage(this.value)" aria-label="Choose language" style="max-width:112px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">አማርኛ</option><option value="aa">Qafar af</option><option value="so">Soomaali</option></select><label for="themeSelect" style="font-size:11px;color:#cbd8ef">◐</label><select id="themeSelect" aria-label="Choose background" style="max-width:92px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="dark">Black</option><option value="light">White</option></select><div class="balance" id="balance">ETB 0.00</div></div></header>
+<header><div class="brand">🎯 Ethi-Bingo</div><div style="display:flex;align-items:center;gap:8px"><label for="languageSelect" style="font-size:11px;color:#cbd8ef">🌐</label><select id="languageSelect" onchange="window.__ethiBingoSetLanguage&&window.__ethiBingoSetLanguage(this.value)" aria-label="Choose language" style="max-width:112px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="en">English</option><option value="am">አማርኛ</option></select><label for="themeSelect" style="font-size:11px;color:#cbd8ef">◐</label><select id="themeSelect" aria-label="Choose background" style="max-width:92px;padding:7px 5px;border-radius:9px;background:#1b2b46;color:white;border:1px solid #526b8c;font-size:12px"><option value="dark">Black</option><option value="light">White</option></select><div class="balance" id="balance">ETB 0.00</div></div></header>
 <main>
 <section id="home" class="screen"><div id="rooms" class="rooms"></div>
 <div id="gameTab" class="tab-panel active"></div>
@@ -647,8 +647,8 @@ function translatePage(lang,root=document.body){
   const key=original.trim();
   if(!key)continue;
   const translated=dict[key];
-  const leading=original.match(/^\\s*/)?.[0]||'';
-  const trailing=original.match(/\\s*$/)?.[0]||'';
+  const leading=original.match(/^\s*/)?.[0]||'';
+  const trailing=original.match(/\s*$/)?.[0]||'';
   const desired=translated!==undefined?leading+translated+trailing:original;
   if(node.nodeValue!==desired)node.nodeValue=desired;
  }
@@ -675,7 +675,7 @@ const languageSelect=$('languageSelect');
 let activeLanguage='en';
 try{activeLanguage=localStorage.getItem('ehioBingoLanguage')||'en'}catch(e){}
 window.__ethiBingoSetLanguage=function(lang){
- activeLanguage=languageText[lang]?lang:'en';
+ activeLanguage=(lang==='am'||lang==='en')?lang:'en';
  try{localStorage.setItem('ehioBingoLanguage',activeLanguage)}catch(e){}
  if(languageSelect&&languageSelect.value!==activeLanguage)languageSelect.value=activeLanguage;
  translatePage(activeLanguage,document.body);
