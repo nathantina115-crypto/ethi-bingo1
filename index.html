@@ -982,7 +982,7 @@ renderRulePatterns();
       document.documentElement.lang=lang;
       try{if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();}catch(err){}
     }
-    select.onchange=changeLanguage;
+    select.addEventListener('change',changeLanguage);
     apply(document.body,select.value==='am'?'am':'en');
     const observer=new MutationObserver(records=>{
       const roots=new Set();
