@@ -1096,4 +1096,94 @@ Object.assign(languageText.am,{
 translatePage(activeLanguage,document.body);
 </script>
 
+
+<script>
+/* ETHIBINGO_GLOBAL_TRANSLATION_REPAIR_V2
+   Rebuild reverse lookup after every dictionary extension and translate both
+   source templates and the currently displayed section from one language state. */
+(function(){
+ const originalText=new WeakMap(), originalAttrs=new WeakMap();
+ function dictionaries(){return window.languageText||{};}
+ function reverseLookup(){
+  const reverse=new Map();
+  const am=dictionaries().am||{};
+  Object.entries(am).forEach(([english,translated])=>{
+   if(typeof translated==='string' && translated.trim() && !reverse.has(translated.trim())) reverse.set(translated.trim(),english);
+  });
+  return reverse;
+ }
+ function apply(root,lang){
+  if(!root)return;
+  const dict=dictionaries()[lang]||{}, reverse=reverseLookup();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   const el=node.parentElement;
+   if(!el || el.closest('#authGate,script,style'))continue;
+   if(!originalText.has(node)){
+    const current=node.nodeValue||'';
+    const trimmed=current.trim();
+    const source=reverse.get(trimmed)||trimmed;
+    originalText.set(node,(current.match(/^\\s*/)?.[0]||'')+source+(current.match(/\\s*$/)?.[0]||''));
+   }
+   const source=originalText.get(node), key=source.trim();
+   if(!key)continue;
+   const translated=dict[key];
+   const lead=source.match(/^\\s*/)?.[0]||'', tail=source.match(/\\s*$/)?.[0]||'';
+   node.nodeValue=translated===undefined?source:lead+translated+tail;
+  }
+  const elements=[];
+  if(root.nodeType===1)elements.push(root);
+  if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+  elements.forEach(el=>{
+   if(el.closest&&el.closest('#authGate'))return;
+   ['placeholder','title','aria-label'].forEach(attr=>{
+    const value=el.getAttribute(attr);
+    if(value===null)return;
+    let saved=originalAttrs.get(el);
+    if(!saved){saved={};originalAttrs.set(el,saved);}
+    if(!(attr in saved)){
+     const key=value.trim();
+     saved[attr]=reverse.get(key)||key;
+    }
+    const source=saved[attr], translated=dict[source];
+    el.setAttribute(attr,translated===undefined?source:translated);
+   });
+  });
+ }
+ window.__ethiBingoTranslatePage=apply;
+ window.__ethiBingoSetLanguage=function(lang){
+  const selected=lang==='am'?'am':'en';
+  try{localStorage.setItem('ehioBingoLanguage',selected)}catch(e){}
+  const select=document.getElementById('languageSelect');
+  if(select&&select.value!==selected)select.value=selected;
+  document.documentElement.lang=selected;
+  apply(document.body,selected);
+  ['walletTab','bonusTab','rulesTab','historyTab','profileTab','sectionScreen'].forEach(id=>{
+   const el=document.getElementById(id);if(el)apply(el,selected);
+  });
+  if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
+ };
+ const select=document.getElementById('languageSelect');
+ if(select){
+  select.onchange=()=>window.__ethiBingoSetLanguage(select.value);
+  const saved=(()=>{try{return localStorage.getItem('ehioBingoLanguage')}catch(e){return 'en'}})();
+  select.value=saved==='am'?'am':'en';
+  window.__ethiBingoSetLanguage(select.value);
+ }
+ const nav=document.getElementById('mainNavigation');
+ if(nav&&!nav.dataset.globalTranslationRepair){
+  nav.dataset.globalTranslationRepair='1';
+  nav.addEventListener('click',()=>{
+   const lang=document.getElementById('languageSelect')?.value==='am'?'am':'en';
+   setTimeout(()=>{
+    apply(document.body,lang);
+    const screen=document.getElementById('sectionScreen');
+    if(screen)apply(screen,lang);
+    if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
+   },0);
+  },true);
+ }
+})();
+</script>
 </body></html>
