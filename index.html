@@ -266,6 +266,7 @@ function showWalletMethods(){
 }
 window.showWalletMethods=showWalletMethods;
 function showWalletPaymentMethods(flow){
+ window.ethiBingoWalletFlow=flow;
  const isDeposit=flow==='deposit';
  const title=isDeposit?'Deposit':'Withdraw';
  const methods=[
@@ -308,6 +309,7 @@ document.addEventListener('click',async e=>{
  if(m){
   const method=m.dataset.method,flow=m.dataset.flow;
   selectedPaymentMethod=method;
+  window.ethiBingoSelectedPaymentMethod=method;
   $('sectionTitle').textContent=(flow==='deposit'?'Deposit · ':'Withdraw · ')+method;
   const isDeposit=flow==='deposit';
   $('sectionContent').innerHTML=`<div class="panel">
