@@ -70,6 +70,31 @@ Deno.serve(async (req) => {
   const action = String(input.action ?? "");
   if (!action) return reply({ success: true, message: "Bingo server authenticated", user_id: auth.user.id });
 
+  const adminUserId = Deno.env.get("ETHIBINGO_ADMIN_USER_ID");
+  if (action === "admin_status") {
+    return reply({ success: true, is_admin: !!adminUserId && auth.user.id === adminUserId });
+  }
+  if (action === "admin_gift") {
+    if (!adminUserId || auth.user.id !== adminUserId) return reply({ error: "Admin access only" }, 403);
+    const playerKey = String(input.player ?? "").trim();
+    const amount = Number(input.amount);
+    const note = String(input.note ?? "Admin gift").trim();
+    if (!playerKey || !Number.isFinite(amount) || amount <= 0 || amount > 100000) {
+      return reply({ error: "Enter a valid player ID or phone number and gift amount." }, 400);
+    }
+    let profileQuery = db.from("miniapp_player_profiles").select("user_id,player_number,phone");
+    profileQuery = /^\\d+$/.test(playerKey)
+      ? profileQuery.eq("player_number", Number(playerKey))
+      : profileQuery.eq("phone", playerKey);
+    const { data: target, error: lookupError } = await profileQuery.maybeSingle();
+    if (lookupError || !target) return reply({ error: "Player account not found." }, 404);
+    const { data: gift, error: giftError } = await db.rpc("miniapp_admin_gift", {
+      p_user: target.user_id, p_amount: amount, p_note: note,
+    });
+    if (giftError) return reply({ error: giftError.message }, 400);
+    return reply({ success: true, player_number: target.player_number, balance: gift.balance });
+  }
+
   if (action === "wallet_submit") {
     const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
     const adminChatId = Deno.env.get("TELEGRAM_ADMIN_CHAT_ID");
