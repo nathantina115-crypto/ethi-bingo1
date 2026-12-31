@@ -1020,30 +1020,37 @@ renderRulePatterns();
 
 
 <script>
-/* ETHIBINGO_ROOM_LABELS_AM_V2: target the actual three small labels in each room. */
+/* ETHIBINGO_ROOM_LABELS_AM_V3: update room label text nodes without replacing card markup. */
 (function(){
   function init(){
     const select=document.getElementById('languageSelect');
+    const rooms=document.getElementById('rooms');
+    function setText(el,value){
+      if(el&&el.textContent!==value)el.textContent=value;
+    }
     function apply(){
       const am=!!(select&&select.value==='am');
-      document.querySelectorAll('#rooms .room').forEach(button=>{
-        const id=Number(button.dataset.roomId);
-        const smalls=button.querySelectorAll(':scope > small');
-        if(smalls[0])smalls[0].textContent=am?'ክፍል '+id:'Room '+id;
-        if(smalls[1])smalls[1].textContent=am?'የመግቢያ ክፍያ · 600 ካርዶች':'Entry stake · 600 cards';
-        if(smalls[2]){
-          const countdown=smalls[2].querySelector('[data-room-countdown]');
-          const prefix=am?'ቀጣዩ ጨዋታ ይጀምራል በ ':'NEXT GAME STARTS IN ';
-          if(countdown){
-            if(countdown.previousSibling&&countdown.previousSibling.nodeType===Node.TEXT_NODE)countdown.previousSibling.nodeValue=prefix;
-            else smalls[2].insertBefore(document.createTextNode(prefix),countdown);
-          }else smalls[2].textContent=am?'ቀጣዩ ጨዋታ ይጀምራል':'NEXT GAME STARTS IN';
-        }
+      if(!rooms)return;
+      rooms.querySelectorAll('.room').forEach(button=>{
+        const id=Number(button.getAttribute('data-room-id'));
+        const smalls=button.querySelectorAll('small');
+        if(smalls.length<3)return;
+        setText(smalls[0],am?'ክፍል '+id:'Room '+id);
+        setText(smalls[1],am?'የመግቢያ ክፍያ · 600 ካርዶች':'Entry stake · 600 cards');
+        const countdown=smalls[2].querySelector('[data-room-countdown]');
+        const prefix=am?'ቀጣዩ ጨዋታ ይጀምራል በ ':'NEXT GAME STARTS IN ';
+        if(countdown){
+          const previous=countdown.previousSibling;
+          if(previous&&previous.nodeType===Node.TEXT_NODE){
+            if(previous.nodeValue!==prefix)previous.nodeValue=prefix;
+          }else{
+            countdown.parentNode.insertBefore(document.createTextNode(prefix),countdown);
+          }
+        }else setText(smalls[2],am?'ቀጣዩ ጨዋታ ይጀምራል':'NEXT GAME STARTS IN');
       });
     }
     if(select)select.addEventListener('change',apply);
-    const rooms=document.getElementById('rooms');
-    if(rooms)new MutationObserver(apply).observe(rooms,{childList:true,subtree:true});
+    if(rooms)new MutationObserver(()=>apply()).observe(rooms,{childList:true,subtree:true});
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
