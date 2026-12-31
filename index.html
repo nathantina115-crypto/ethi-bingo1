@@ -912,4 +912,85 @@ renderRulePatterns();
 
 
 
+
+<script>
+/* ETHIBINGO_AMHARIC_FALLBACK_V1: independent language-switch path. */
+(function(){
+  function start(){
+    const select=document.getElementById('languageSelect');
+    if(!select)return;
+    const dictionaries=window.languageText||{};
+    const english=dictionaries.en||{};
+    const amharic=dictionaries.am||{};
+    const reverse=new Map();
+    Object.entries(amharic).forEach(([key,value])=>{
+      if(typeof value==='string'&&!reverse.has(value.trim()))reverse.set(value.trim(),key);
+    });
+    const originals=new WeakMap();
+    const attrOriginals=new WeakMap();
+    function sourceFor(value){
+      const t=String(value??'');
+      const lead=t.match(/^\s*/)?.[0]||'';
+      const tail=t.match(/\s*$/)?.[0]||'';
+      const trimmed=t.trim();
+      return lead+(reverse.get(trimmed)||trimmed)+tail;
+    }
+    function apply(root,lang){
+      const dict=lang==='am'?amharic:english;
+      if(!root||!dict)return;
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        const parent=node.parentElement;
+        if(!parent||parent.closest('#authGate,[data-bonus-copy],script,style,textarea'))continue;
+        if(!originals.has(node))originals.set(node,sourceFor(node.nodeValue));
+        const original=originals.get(node);
+        const key=original.trim();
+        if(!key)continue;
+        const translated=dict[key];
+        const lead=original.match(/^\s*/)?.[0]||'';
+        const tail=original.match(/\s*$/)?.[0]||'';
+        const next=translated===undefined?original:lead+translated+tail;
+        if(node.nodeValue!==next)node.nodeValue=next;
+      }
+      const elements=[];
+      if(root.nodeType===1)elements.push(root);
+      if(root.querySelectorAll)elements.push(...root.querySelectorAll('*'));
+      elements.forEach(el=>{
+        if(el.closest&&el.closest('#authGate'))return;
+        ['placeholder','title','aria-label'].forEach(attr=>{
+          const value=el.getAttribute(attr);
+          if(value===null)return;
+          let saved=attrOriginals.get(el);
+          if(!saved){saved={};attrOriginals.set(el,saved);}
+          if(!(attr in saved))saved[attr]=sourceFor(value);
+          const original=saved[attr],translated=dict[original.trim()];
+          el.setAttribute(attr,translated===undefined?original:translated);
+        });
+      });
+    }
+    function changeLanguage(){
+      const lang=select.value==='am'?'am':'en';
+      try{if(typeof window.__ethiBingoSetLanguage==='function')window.__ethiBingoSetLanguage(lang);}catch(err){console.warn('Ethi-Bingo language handler:',err);}
+      apply(document.body,lang);
+      document.documentElement.lang=lang;
+      try{if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();}catch(err){}
+    }
+    select.onchange=changeLanguage;
+    apply(document.body,select.value==='am'?'am':'en');
+    const observer=new MutationObserver(records=>{
+      const roots=new Set();
+      records.forEach(record=>record.addedNodes.forEach(n=>{
+        if(n.nodeType===1)roots.add(n);
+        else if(n.nodeType===3&&n.parentElement)roots.add(n.parentElement);
+      }));
+      roots.forEach(root=>apply(root,select.value==='am'?'am':'en'));
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+</script>
+
 </body></html>
