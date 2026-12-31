@@ -993,4 +993,29 @@ renderRulePatterns();
 })();
 </script>
 
+
+<script>
+/* ETHIBINGO_NAV_LABELS_ONLY_V1 */
+(function(){
+  function init(){
+    const select=document.getElementById('languageSelect');
+    const labels={
+      en:['🎮 Game','👛 Wallet','🎁 Bonuses','📖 Rules','📜 History','👤 Profile'],
+      am:['🎮 ጨዋታ','👛 ዋሌት','🎁 ቦነሶች','📖 ደንቦች','📜 ታሪክ','👤 መገለጫ']
+    };
+    function apply(){
+      const lang=select&&select.value==='am'?'am':'en';
+      document.querySelectorAll('#mainNavigation [data-tab]').forEach((button,index)=>{
+        if(labels[lang][index])button.textContent=labels[lang][index];
+      });
+      document.documentElement.lang=lang;
+    }
+    if(select)select.onchange=apply;
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+
 </body></html>
