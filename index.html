@@ -333,32 +333,32 @@ document.addEventListener('click',e=>{
  }
 });
 
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
- const tab=b.dataset.tab;
- try{localStorage.setItem('ehioBingoLastSection',tab)}catch(e){}
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- if(tab==='gameTab'){show('home');return;}
- const source=$(tab);
- if(!source){console.error('Ethi-Bingo: navigation source not found:',tab);return;}
- // Open the destination first. A failure in an optional refresh/translation
- // must never leave the player stuck on the Game screen.
- try{
-  $('sectionTitle').textContent=sectionNames[tab]||tab;
-  $('sectionContent').innerHTML=source.innerHTML;
-  show('sectionScreen');
- }catch(err){console.error('Ethi-Bingo: could not open section:',tab,err);return;}
- // Refresh section data independently so one broken widget cannot block navigation.
- try{if(tab==='walletTab')updateBalance()}catch(err){console.error('Wallet refresh failed',err)}
- try{if(tab==='historyTab')renderHistory()}catch(err){console.error('History refresh failed',err)}
- try{if(tab==='bonusTab')renderBonus()}catch(err){console.error('Bonus refresh failed',err)}
- // Restore the hidden source template to English before cloning future copies,
- // then translate the visible section. Translation errors are isolated.
- try{translatePage('en',source)}catch(err){console.error('Section source language refresh failed',err)}
- try{
-  $('sectionContent').innerHTML=source.innerHTML;
-  translatePage(activeLanguage,$('sectionScreen'));
- }catch(err){console.error('Section translation failed',err)}
-}));
+const mainNavigation=$('mainNavigation');
+if(mainNavigation){
+ mainNavigation.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]');
+  if(!b||!mainNavigation.contains(b))return;
+  const tab=b.dataset.tab;
+  try{localStorage.setItem('ehioBingoLastSection',tab)}catch(e){}
+  mainNavigation.querySelectorAll('button[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  if(tab==='gameTab'){show('home');return;}
+  const source=$(tab);
+  if(!source){console.error('Ethi-Bingo: navigation source not found:',tab);return;}
+  try{
+   $('sectionTitle').textContent=sectionNames[tab]||tab;
+   $('sectionContent').innerHTML=source.innerHTML;
+   show('sectionScreen');
+  }catch(err){console.error('Ethi-Bingo: could not open section:',tab,err);return;}
+  try{if(tab==='walletTab')updateBalance()}catch(err){console.error('Wallet refresh failed',err)}
+  try{if(tab==='historyTab')renderHistory()}catch(err){console.error('History refresh failed',err)}
+  try{if(tab==='bonusTab')renderBonus()}catch(err){console.error('Bonus refresh failed',err)}
+  try{translatePage('en',source)}catch(err){console.error('Section source language refresh failed',err)}
+  try{
+   $('sectionContent').innerHTML=source.innerHTML;
+   translatePage(activeLanguage,$('sectionScreen'));
+  }catch(err){console.error('Section translation failed',err)}
+ },true);
+}
 $('sectionBack').onclick=()=>{try{localStorage.setItem('ehioBingoLastSection','gameTab')}catch(e){}show('home');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='gameTab'))};
 function formatCountdown(seconds){return '00:'+String(seconds).padStart(2,'0')}
 function updateRoomCountdowns(){document.querySelectorAll('[data-room-countdown]').forEach(el=>{const id=Number(el.dataset.roomId);el.textContent=(room&&room.id===id&&playerCards.length&&$('gameStatus').textContent!=='BINGO · DEMO'&&$('gameStatus').textContent!=='COMPLETED')?'RESUME LIVE GAME':closedRoomIds.has(id)?'GAME IN PROGRESS':formatCountdown(roomCountdown)});document.querySelectorAll('.room').forEach(b=>{const id=Number(b.dataset.roomId),resumable=!!roomGames[id]||(room&&room.id===id&&playerCards.length&&$('gameStatus').textContent!=='BINGO · DEMO'&&$('gameStatus').textContent!=='COMPLETED'),closed=false;b.disabled=false;b.setAttribute('aria-disabled','false');if(resumable){b.title='Tap to return to your live game.';b.classList.add('resume-room')}else{b.removeAttribute('title');b.classList.remove('resume-room')}})}
