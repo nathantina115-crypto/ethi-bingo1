@@ -638,6 +638,47 @@ for(const dict of Object.values(commonUiTranslations)){
  }
 }
 
+// Complete Amharic coverage for the five main navigation sections.
+Object.assign(languageText.am,{
+ 'Wallet':'ዋሌት',
+ 'Bonuses':'ቦነሶች',
+ 'Game Rules & Winning Patterns':'የጨዋታ ህጎች እና የማሸነፊያ ቅርጾች',
+ 'Horizontal Line':'አግድም መስመር',
+ 'Complete any one full row across the card. Any of the 5 rows wins.':'በካርዱ ላይ ከአምስቱ ረድፎች አንዱን ሙሉ ያጠናቅቁ።',
+ 'Vertical Line':'ቁመታዊ መስመር',
+ 'Complete any one full column down the card. Any of the 5 columns wins.':'ከአምስቱ ዓምዶች አንዱን ሙሉ ያጠናቅቁ።',
+ 'Diagonal Lines':'ሰያፍ መስመሮች',
+ 'Complete either diagonal from corner to corner.':'ከአንዱ ጥግ ወደ ሌላው የሚሄደውን ሰያፍ መስመር ያጠናቅቁ።',
+ '4 Inner Corners':'4 ውስጣዊ ጥጎች',
+ 'Complete the four cells surrounding the center square.':'በመሃሉ ያለውን ካሬ የሚከብቡትን አራት ሳጥኖች ያጠናቅቁ።',
+ '4 Outer Corners':'4 ውጫዊ ጥጎች',
+ 'Complete all four corner cells at the edges of the card.':'በካርዱ ጫፎች ላይ ያሉትን አራት ጥግ ሳጥኖች ያጠናቅቁ።',
+ 'Complete any ONE of these patterns to win. Full House is not required.':'ለማሸነፍ ከእነዚህ ቅርጾች አንዱን ብቻ ማጠናቀቅ በቂ ነው። ሙሉ ካርድ ማስሞላት አያስፈልግም።',
+ 'Not logged in':'ገና አልገቡም',
+ 'Player ID':'የተጫዋች መለያ',
+ 'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
+ 'Log Out':'ውጣ',
+ 'Demo wallet':'የሙከራ ዋሌት',
+ 'Preview credits only. No deposits or payouts.':'የማሳያ ክሬዲት ብቻ ነው። ገንዘብ ማስገባትም ሆነ ማውጣት አይቻልም።',
+ 'Game Coins':'የጨዋታ ሳንቲሞች',
+ 'Earn 1 coin when you finish a game.':'ጨዋታ ሲጨርሱ 1 ሳንቲም ያግኙ።',
+ 'Your coin balance':'የሳንቲም ቀሪ ሂሳብ',
+ 'Cash conversion':'ወደ ገንዘብ መቀየር',
+ 'Conversion rate':'የመቀየሪያ መጠን',
+ '1,000 coins → ETB 0.00':'1,000 ሳንቲሞች → ETB 0.00',
+ '1 completed game = 1 coin. When your coins reach 1,000, they are automatically converted into ETB 1,000 and added to your game balance.':'አንድ የተጠናቀቀ ጨዋታ = 1 ሳንቲም። ሳንቲሞችዎ 1,000 ሲደርሱ በራስ-ሰር ወደ ETB 1,000 ይቀየራሉ እና ወደ ጨዋታ ሂሳብዎ ይጨመራሉ።',
+ '0 / 1,000 coins · Automatic conversion':'0 / 1,000 ሳንቲሞች · በራስ-ሰር መቀየር',
+ 'Every 1,000 coins automatically adds ETB 1,000 to your game balance.':'በየ1,000 ሳንቲሞች ወደ ጨዋታ ሂሳብዎ ETB 1,000 በራስ-ሰር ይጨመራል።',
+ 'Invite a Player':'ተጫዋች ይጋብዙ',
+ 'Earn ETB 10 for each eligible player who joins through your personal invite link.':'በግል የግብዣ ሊንክዎ ለሚቀላቀል ብቁ ተጫዋች እያንዳንዱ ETB 10 ያግኙ።',
+ 'ETB 10 / player':'ETB 10 / ተጫዋች',
+ 'Your personal invite link':'የግል የግብዣ ሊንክዎ',
+ 'Generating your link…':'ሊንክዎ በመፍጠር ላይ…',
+ 'Copy link':'ሊንኩን ቅዳ',
+ 'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
+ 'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'ለሙከራ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች የማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
+ 'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።'
+});
 window.languageText=languageText;
 function translatePage(lang,root=document.body){
  const dict=languageText[lang]||{};
