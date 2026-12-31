@@ -1086,4 +1086,55 @@ Object.assign(languageText.am,{
 });
 translatePage(activeLanguage,document.body);
 </script>
+
+<script>
+/* ETHIBINGO_LANGUAGE_AND_WALLET_BACK_V3
+   Keep the canonical translator connected to the language selector and make
+   every payment-screen back control return to the main Wallet section. */
+(function(){
+  function applySelectedLanguage(){
+    const select=document.getElementById('languageSelect');
+    const lang=select&&select.value==='am'?'am':'en';
+    if(typeof window.__ethiBingoSetLanguage==='function'){
+      window.__ethiBingoSetLanguage(lang);
+    }else if(typeof window.__ethiBingoTranslatePage==='function'){
+      window.__ethiBingoTranslatePage(lang,document.body);
+    }
+    if(typeof window.updateBonusTranslations==='function')window.updateBonusTranslations();
+  }
+  function init(){
+    const select=document.getElementById('languageSelect');
+    if(select){
+      select.addEventListener('change',applySelectedLanguage);
+      applySelectedLanguage();
+    }
+  }
+  document.addEventListener('click',function(event){
+    const back=event.target&&event.target.closest
+      ?event.target.closest('#backToWallet,#backToPaymentMethods'):null;
+    if(!back)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(typeof showWalletMethods==='function'){
+      showWalletMethods();
+    }else{
+      const source=document.getElementById('walletTab');
+      const title=document.getElementById('sectionTitle');
+      const content=document.getElementById('sectionContent');
+      if(source&&title&&content){
+        title.textContent='Wallet';
+        content.innerHTML=source.innerHTML;
+        if(typeof window.__ethiBingoTranslatePage==='function'){
+          window.__ethiBingoTranslatePage(document.getElementById('languageSelect')?.value==='am'?'am':'en',content);
+        }
+      }
+    }
+    document.querySelectorAll('[data-tab]').forEach(button=>{
+      button.classList.toggle('active',button.dataset.tab==='walletTab');
+    });
+  },true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
 </body></html>
