@@ -160,7 +160,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 </div>
 <div id="rulesTab" class="tab-panel"><div class="panel"><h3>Game Rules & Winning Patterns</h3><div class="rule-pattern"><strong>Horizontal Line</strong><small>Complete any one full row across the card. Any of the 5 rows wins.</small><div class="rule-grid" data-pattern="horizontal" aria-label="Example horizontal line"></div></div><div class="rule-pattern"><strong>Vertical Line</strong><small>Complete any one full column down the card. Any of the 5 columns wins.</small><div class="rule-grid" data-pattern="vertical" aria-label="Example vertical line"></div></div><div class="rule-pattern"><strong>Diagonal Lines</strong><small>Complete either diagonal from corner to corner.</small><div class="rule-grid" data-pattern="diagonal" aria-label="Example diagonal line"></div><div class="rule-grid" data-pattern="diagonal-reverse" aria-label="Example reverse diagonal line"></div></div><div class="rule-pattern"><strong>4 Inner Corners</strong><small>Complete the four cells surrounding the center square.</small><div class="rule-grid" data-pattern="inner" aria-label="Example four inner corners"></div></div><div class="rule-pattern"><strong>4 Outer Corners</strong><small>Complete all four corner cells at the edges of the card.</small><div class="rule-grid" data-pattern="outer" aria-label="Example four outer corners"></div></div><p class="muted" style="margin-top:12px">Complete any ONE of these patterns to win. Full House is not required.</p></div></div>
 <div id="walletTab" class="tab-panel">
-<div class="panel wallet"><div><h3>Demo wallet</h3><p>Preview credits only. No deposits or payouts.</p><strong id="walletBalance">ETB 0.00</strong></div></div>
+<div class="panel wallet"><div><h3>Available balance</h3><p>Deposit and withdrawal requests are reviewed securely by the admin.</p><strong id="walletBalance">ETB 0.00</strong></div></div>
 <div class="panel">
 <h3>Wallet</h3>
 <div class="wallet-actions">
@@ -320,7 +320,7 @@ document.addEventListener('click',e=>{
    <label for="walletAccount" style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px">${isDeposit?'Your payment reference / transaction number':'Your '+method+' account number'}</label>
    <input id="walletAccount" type="text" placeholder="${isDeposit?'Enter transaction/reference number':'Enter account or phone number'}" style="width:100%;padding:12px;border:1px solid #405578;border-radius:10px;background:#0b1220;color:white">
    <button id="submitWalletRequest" style="width:100%;margin-top:12px">${isDeposit?'Submit deposit request':'Request withdrawal'}</button>
-   <p id="walletRequestNotice" class="muted" style="font-size:12px;margin-top:12px">Demo preview only. No payment or payout will be processed.</p>
+   <p id="walletRequestNotice" class="muted" style="font-size:12px;margin-top:12px">Your request will be sent securely to the admin for review.</p>
   </div>`;
   translatePage(activeLanguage,$('sectionContent'));
  }
@@ -330,11 +330,31 @@ document.addEventListener('click',e=>{
   balance=1000;bonusCoins=0;totalCoinConversions=0;referralCount=0;gameCoinAwarded=false;renderBonus();room=null;cardNo=null;pendingCards=[];history=[];renderHistory();clearInterval(timerLoop);clearInterval(drawLoop);updateBalance();showWalletMethods();toast('Demo reset');return;
  }
  if(clicked.id==='submitWalletRequest'){
-  const amount=Number($('walletAmount')?.value),account=$('walletAccount')?.value.trim(),notice=$('walletRequestNotice');
+  const amount=Number($('walletAmount')?.value),reference=$('walletAccount')?.value.trim(),notice=$('walletRequestNotice'),button=clicked;
+  const flow=window.ethiBingoWalletFlow,method=window.ethiBingoSelectedPaymentMethod;
   if(!Number.isFinite(amount)||amount<=0){notice.textContent='Please enter a valid amount.';return;}
-  if(selectedPaymentMethod && $('sectionTitle').textContent.startsWith('Withdraw') && amount<100){notice.textContent='Minimum withdrawal request is ETB 100.';return;}
-  if(!account){notice.textContent='Please enter the required account or transaction details.';return;}
-  notice.textContent='Demo only: your request is shown for preview. No payment was verified, no balance was changed, and no money was sent.';
+  if(flow==='withdraw'&&amount<100){notice.textContent='Minimum withdrawal request is ETB 100.';return;}
+  if(!reference){notice.textContent='Please enter the required account or transaction details.';return;}
+  const client=window.ethiBingoSupabase;
+  if(!client){notice.textContent='Account service is unavailable. Please reload and log in again.';return;}
+  button.disabled=true;button.textContent='Submitting…';notice.textContent='Sending your request securely…';
+  try{
+   const {data,error}=await client.functions.invoke('bingo-server',{body:{action:'wallet_submit',request_type:flow,payment_method:method,amount,reference_or_account:reference}});
+   if(error)throw error;
+   if(data&&data.error)throw new Error(data.error);
+   if(flow==='withdraw'){
+    const {data:authData}=await client.auth.getUser();
+    if(authData?.user){
+     const {data:profile}=await client.from('miniapp_player_profiles').select('balance').eq('user_id',authData.user.id).single();
+     if(profile){balance=Number(profile.balance)||0;updateBalance();}
+    }
+   }
+   notice.textContent='Request submitted successfully. The admin has been notified on Telegram. Request ID: '+(data?.request_id||'received')+'.';
+   button.textContent='Request submitted';button.disabled=true;
+  }catch(err){
+   notice.textContent=(err&&err.message)||'Could not submit your request. Please try again.';
+   button.disabled=false;button.textContent=flow==='deposit'?'Submit deposit request':'Request withdrawal';
+  }
  }
 },true);
 
