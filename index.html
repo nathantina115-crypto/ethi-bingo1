@@ -256,11 +256,15 @@ function animateShakerBalls(now){
 const sectionNames={gameTab:'Game',bonusTab:'Game Bonus',walletTab:'Wallet',rulesTab:'Game Rules',historyTab:'Game History',profileTab:'Profile'};
 let selectedPaymentMethod='';
 function showWalletMethods(){
- // Always clone the English source, then translate the visible copy.
- translatePage('en',$('walletTab'));
+ // Rebuild the wallet from its original template and return to the visible wallet screen.
+ const wallet=$('walletTab'),content=$('sectionContent');
+ if(!wallet||!content)return;
+ try{translatePage('en',wallet)}catch(err){console.error('Wallet source reset failed',err)}
  $('sectionTitle').textContent='Wallet';
- $('sectionContent').innerHTML=$('walletTab').innerHTML;
- translatePage(activeLanguage,$('sectionScreen'));
+ content.innerHTML=wallet.innerHTML;
+ show('sectionScreen');
+ document.querySelectorAll('#mainNavigation [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='walletTab'));
+ try{translatePage(activeLanguage,$('sectionScreen'))}catch(err){console.error('Wallet translation failed',err)}
 }
 function showWalletPaymentMethods(flow){
  const isDeposit=flow==='deposit';
@@ -288,7 +292,11 @@ function showWalletPaymentMethods(flow){
  translatePage(activeLanguage,$('sectionContent'));
 }
 document.addEventListener('click',e=>{
- const copyPayment=e.target.closest('[data-copy-payment]');
+ const clicked=e.target instanceof Element?e.target:e.target?.parentElement;
+ if(!clicked)return;
+ const backToWallet=clicked.closest('#backToWallet,#backToPaymentMethods,[data-action="back-wallet"]');
+ if(backToWallet){e.preventDefault();showWalletMethods();return;}
+ const copyPayment=clicked.closest('[data-copy-payment]');
  if(copyPayment){
   const number=copyPayment.dataset.copyPayment;
   const fallbackCopy=()=>{const field=document.createElement('textarea');field.value=number;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');}catch(_){}field.remove();};
@@ -297,7 +305,7 @@ document.addEventListener('click',e=>{
   copyPayment.setAttribute('aria-label','Copy deposit number');
   return;
  }
- const m=e.target.closest('[data-method][data-flow]');
+ const m=clicked.closest('[data-method][data-flow]');
  if(m){
   const method=m.dataset.method,flow=m.dataset.flow;
   selectedPaymentMethod=method;
@@ -317,21 +325,19 @@ document.addEventListener('click',e=>{
   </div>`;
   translatePage(activeLanguage,$('sectionContent'));
  }
- const walletFlow=e.target.closest('[data-wallet-flow]');
+ const walletFlow=clicked.closest('[data-wallet-flow]');
  if(walletFlow){showWalletPaymentMethods(walletFlow.dataset.walletFlow);return;}
- const backToWallet=e.target.closest('#backToWallet,#backToPaymentMethods');
- if(backToWallet){showWalletMethods();return;}
- if(e.target.id==='reset'){
+ if(clicked.id==='reset'){
   balance=1000;bonusCoins=0;totalCoinConversions=0;referralCount=0;gameCoinAwarded=false;renderBonus();room=null;cardNo=null;pendingCards=[];history=[];renderHistory();clearInterval(timerLoop);clearInterval(drawLoop);updateBalance();showWalletMethods();toast('Demo reset');return;
  }
- if(e.target.id==='submitWalletRequest'){
+ if(clicked.id==='submitWalletRequest'){
   const amount=Number($('walletAmount')?.value),account=$('walletAccount')?.value.trim(),notice=$('walletRequestNotice');
   if(!Number.isFinite(amount)||amount<=0){notice.textContent='Please enter a valid amount.';return;}
   if(selectedPaymentMethod && $('sectionTitle').textContent.startsWith('Withdraw') && amount<100){notice.textContent='Minimum withdrawal request is ETB 100.';return;}
   if(!account){notice.textContent='Please enter the required account or transaction details.';return;}
   notice.textContent='Demo only: your request is shown for preview. No payment was verified, no balance was changed, and no money was sent.';
  }
-});
+},true);
 
 const mainNavigation=$('mainNavigation');
 if(mainNavigation){
