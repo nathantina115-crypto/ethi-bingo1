@@ -488,8 +488,9 @@ function checkBingo(){return playerCards.some(cardHasBingo)}
 function finishRoomGame(){clearInterval(drawLoop);$('shakerPanel').classList.remove('shaking');if(room){closedRoomIds.delete(room.id);delete roomGames[room.id];}roomCountdown=40;renderRooms();toast('Game finished. This room is open again.')}
 async function declareBingo(winner=null){
  if($('gameStatus').textContent==='BINGO' || $('gameStatus').textContent==='BINGO · DEMO' || window.ethiBingoClaimPending)return;
- const winners=winner?[winner]:playerCards.filter(cardHasBingo);if(!winners.length)return;
- const winningCard=winners[0],client=window.ethiBingoSupabase;
+ const possibleWinners=winner?[winner]:playerCards.filter(cardHasBingo);if(!possibleWinners.length)return;
+ const winningCard=possibleWinners[0],winners=[winningCard],client=window.ethiBingoSupabase;
+ let winnerPrize=0,prizeEach=0;
  if(!client||!room){toast('Account service is unavailable.');return;}
  window.ethiBingoClaimPending=true;
  try{
@@ -497,9 +498,8 @@ async function declareBingo(winner=null){
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const payout=data?.state;
   if(!payout?.paid){throw new Error('The server could not confirm this BINGO claim.');}
-  const confirmedPrize=Number(payout.prize)||0;
+  winnerPrize=Number(payout.prize)||0;prizeEach=winnerPrize;
   if(Number.isFinite(Number(payout.balance))){balance=Number(payout.balance);updateBalance();}
-  const confirmedWinners=[winningCard],winnerPrize=confirmedPrize,prizeEach=winnerPrize;
   $('gameStatus').textContent='BINGO';awardGameCoin();
   history.filter(h=>h.room===room.name&&playerCards.some(pc=>pc.number===h.card)).forEach(h=>{if(h.card===winningCard.number)h.result='BINGO';else if(h.result==='In progress')h.result='Ended'});
   renderHistory();finishRoomGame();
