@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
       return reply({ error: "Enter a valid player ID or phone number and gift amount." }, 400);
     }
     let profileQuery = db.from("miniapp_player_profiles").select("user_id,player_number,phone");
-    profileQuery = /^\\d+$/.test(playerKey)
+    profileQuery = /^\d+$/.test(playerKey)
       ? profileQuery.eq("player_number", Number(playerKey))
       : profileQuery.eq("phone", playerKey);
     const { data: target, error: lookupError } = await profileQuery.maybeSingle();
