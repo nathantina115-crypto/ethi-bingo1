@@ -141,13 +141,13 @@ Deno.serve(async (req) => {
       case "state": result = await db.rpc("miniapp_bingo_state", { p_room: room }); break;
       case "join": result = await db.rpc("miniapp_bingo_join", { p_room: room, p_user: auth.user.id }); break;
       case "choose":
-        if (!Array.isArray(input.cards) || input.cards.length < 1 || input.cards.length > 10) return reply({ error: "Choose between 1 and 10 cards" }, 400);
+        if (!Array.isArray(input.cards) || input.cards.length > 10) return reply({ error: "Choose up to 10 cards" }, 400);
         result = await db.rpc("miniapp_bingo_choose", { p_room: room, p_user: auth.user.id, p_cards: input.cards });
         break;
       case "tick": result = await db.rpc("miniapp_bingo_tick", { p_room: room }); break;
       case "claim":
         if (!Number.isInteger(input.card_number)) return reply({ error: "A valid card number is required" }, 400);
-        result = await db.rpc("miniapp_bingo_claim", { p_room: room, p_user: auth.user.id, p_card_number: input.card_number });
+        result = await db.rpc("miniapp_bingo_claim_and_pay", { p_room: room, p_user: auth.user.id, p_card_number: input.card_number });
         break;
       default: return reply({ error: "Unknown action" }, 400);
     }
