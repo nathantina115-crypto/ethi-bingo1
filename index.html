@@ -1020,7 +1020,7 @@ renderRulePatterns();
 
 
 <script>
-/* ETHIBINGO_ROOM_LABELS_AM_V3: update room label text nodes without replacing card markup. */
+/* ETHIBINGO_ROOM_LABELS_AM_V4: update room label text nodes without replacing card markup. */
 (function(){
   function init(){
     const select=document.getElementById('languageSelect');
@@ -1050,7 +1050,7 @@ renderRulePatterns();
       });
     }
     if(select)select.addEventListener('change',apply);
-    if(rooms)new MutationObserver(()=>apply()).observe(rooms,{childList:true,subtree:true});
+    if(rooms)new MutationObserver(()=>apply()).observe(rooms,{childList:true,subtree:false});
     apply();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
