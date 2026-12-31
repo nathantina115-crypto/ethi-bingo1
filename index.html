@@ -358,8 +358,9 @@ if(mainNavigation){
   try{if(tab==='walletTab')updateBalance()}catch(err){console.error('Wallet refresh failed',err)}
   try{if(tab==='historyTab')renderHistory()}catch(err){console.error('History refresh failed',err)}
   try{if(tab==='bonusTab')renderBonus()}catch(err){console.error('Bonus refresh failed',err)}
-  try{translatePage('en',source)}catch(err){console.error('Section source language refresh failed',err)}
   try{
+   // Translate the source template before cloning, then translate the visible clone.
+   translatePage(activeLanguage,source);
    $('sectionContent').innerHTML=source.innerHTML;
    translatePage(activeLanguage,$('sectionScreen'));
   }catch(err){console.error('Section translation failed',err)}
@@ -685,6 +686,8 @@ window.__ethiBingoSetLanguage=function(lang){
  try{localStorage.setItem('ehioBingoLanguage',activeLanguage)}catch(e){}
  if(languageSelect&&languageSelect.value!==activeLanguage)languageSelect.value=activeLanguage;
  translatePage(activeLanguage,document.body);
+ // Re-apply the global language to every section template and the visible section.
+ document.querySelectorAll('#walletTab,#bonusTab,#rulesTab,#historyTab,#profileTab,#sectionScreen').forEach(root=>translatePage(activeLanguage,root));
  if(window.updateBonusTranslations)window.updateBonusTranslations();
 };
 if(languageSelect){
