@@ -1378,10 +1378,10 @@ renderRulePatterns();
       rooms.querySelectorAll('.room').forEach(button=>{
         const id=Number(button.getAttribute('data-room-id'));
         const smalls=button.querySelectorAll('small');
-        if(smalls.length<3)return;
+        if(smalls.length<4)return;
         setText(smalls[0],am?'ክፍል '+id:'Room '+id);
         setText(smalls[1],am?'የመግቢያ ክፍያ · 600 ካርዶች':'Entry stake · 600 cards');
-        const countdown=smalls[2].querySelector('[data-room-countdown]');
+        const countdown=smalls[3].querySelector('[data-room-countdown]');
         const prefix=am?'የክፍሉ ሁኔታ · ':'ROOM STATUS · ';
         if(countdown){
           const previous=countdown.previousSibling;
@@ -1390,7 +1390,7 @@ renderRulePatterns();
           }else{
             countdown.parentNode.insertBefore(document.createTextNode(prefix),countdown);
           }
-        }else setText(smalls[2],am?'የክፍሉ ሁኔታ':'ROOM STATUS');
+        }else setText(smalls[3],am?'የክፍሉ ሁኔታ':'ROOM STATUS');
       });
     }
     if(select)select.addEventListener('change',apply);
