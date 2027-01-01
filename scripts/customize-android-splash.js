@@ -13,9 +13,9 @@ let colors = fs.existsSync(colorsPath)
   ? fs.readFileSync(colorsPath, 'utf8')
   : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
 if (/<color name="ethi_bingo_splash_background">/.test(colors)) {
-  colors = colors.replace(/<color name="ethi_bingo_splash_background">[^<]*<\/color>/, '<color name="ethi_bingo_splash_background">#0b1220</color>');
+  colors = colors.replace(/<color name="ethi_bingo_splash_background">[^<]*<\/color>/, '<color name="ethi_bingo_splash_background">#241452</color>');
 } else {
-  colors = colors.replace('</resources>', '    <color name="ethi_bingo_splash_background">#0b1220</color>\n</resources>');
+  colors = colors.replace('</resources>', '    <color name="ethi_bingo_splash_background">#241452</color>\n</resources>');
 }
 fs.writeFileSync(colorsPath, colors);
 
