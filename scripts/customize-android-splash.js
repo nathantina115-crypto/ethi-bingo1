@@ -41,22 +41,44 @@ const transparentIcon = `<?xml version="1.0" encoding="utf-8"?>
 `;
 fs.writeFileSync(path.join(res, 'drawable', 'ethi_bingo_splash_transparent.xml'), transparentIcon);
 
-const v31StylesPath = path.join(res, 'values-v31', 'styles.xml');
-let v31Styles = fs.existsSync(v31StylesPath)
-  ? fs.readFileSync(v31StylesPath, 'utf8')
-  : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
-if (!v31Styles.includes('name="AppTheme.NoActionBarLaunch"')) {
-  v31Styles = v31Styles.replace('</resources>', '    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n    </style>\n</resources>');
+function updateLaunchTheme(filePath, android12) {
+  let styles = fs.existsSync(filePath)
+    ? fs.readFileSync(filePath, 'utf8')
+    : '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n</resources>\\n';
+  if (!styles.includes('name="AppTheme.NoActionBarLaunch"')) {
+    const parent = android12 ? 'Theme.SplashScreen' : 'AppTheme.NoActionBar';
+    styles = styles.replace('</resources>', '    <style name="AppTheme.NoActionBarLaunch" parent="' + parent + '">\\n    </style>\\n</resources>');
+  }
+  const launchStyle = /<style name="AppTheme\\.NoActionBarLaunch"[^>]*>[\\s\\S]*?<\\/style>/;
+  const match = styles.match(launchStyle);
+  if (!match) throw new Error('Could not locate launch theme in ' + filePath);
+  let block = match[0];
+  const items = [
+    ['android:windowBackground', '@drawable/launch_background'],
+    ['android:statusBarColor', '@color/ethi_bingo_splash_background'],
+    ['android:navigationBarColor', '@color/ethi_bingo_splash_background'],
+    ['android:windowLightStatusBar', 'false'],
+    ['android:windowLightNavigationBar', 'false']
+  ];
+  if (android12) {
+    items.push(
+      ['android:windowSplashScreenBackground', '@color/ethi_bingo_splash_background'],
+      ['android:windowSplashScreenAnimatedIcon', '@drawable/ethi_bingo_splash_transparent'],
+      ['android:windowSplashScreenIconBackgroundColor', '@color/ethi_bingo_splash_background'],
+      ['android:windowSplashScreenBrandingImage', '@null']
+    );
+  }
+  for (const [name, value] of items) {
+    const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+    const item = new RegExp('<item name="' + escaped + '">[\\s\\S]*?<\\/item>', 'g');
+    block = block.replace(item, '');
+    block = block.replace('</style>', '        <item name="' + name + '">' + value + '</item>\\n    </style>');
+  }
+  styles = styles.replace(launchStyle, block);
+  fs.writeFileSync(filePath, styles);
 }
-const launchStyle = /<style name="AppTheme\.NoActionBarLaunch"[^>]*>[\s\S]*?<\/style>/;
-const match = v31Styles.match(launchStyle);
-if (!match) throw new Error('Could not locate Android 12 launch theme.');
-const updatedStyle = match[0]
-  .replace(/<item name="android:windowSplashScreenBackground">[\s\S]*?<\/item>/g, '')
-  .replace(/<item name="android:windowSplashScreenAnimatedIcon">[\s\S]*?<\/item>/g, '')
-  .replace(/<item name="android:windowSplashScreenBrandingImage">[\s\S]*?<\/item>/g, '')
-  .replace('</style>', '        <item name="android:windowSplashScreenBackground">@color/ethi_bingo_splash_background</item>\n        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ethi_bingo_splash_transparent</item>\n        <item name="android:windowSplashScreenBrandingImage">@null</item>\n    </style>');
-v31Styles = v31Styles.replace(launchStyle, updatedStyle);
-fs.writeFileSync(v31StylesPath, v31Styles);
 
-console.log('Removed the native splash icon and set a purple background; the app then displays the large Amharic welcome text.');
+updateLaunchTheme(path.join(res, 'values', 'styles.xml'), false);
+updateLaunchTheme(path.join(res, 'values-v31', 'styles.xml'), true);
+
+console.log('Unified Android launch and WebView startup backgrounds to purple, removed splash artwork, and kept the welcome screen as the first app content.');
