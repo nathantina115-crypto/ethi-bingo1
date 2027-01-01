@@ -9,16 +9,25 @@ const activity = `package com.ethibingo.game;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebView;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Paint the native window before Capacitor/WebView starts to prevent white or
+        // default-theme flashes before the Amharic welcome screen is rendered.
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.rgb(36, 20, 82)));
+        getWindow().setStatusBarColor(Color.rgb(36, 20, 82));
+        getWindow().setNavigationBarColor(Color.rgb(36, 20, 82));
         registerPlugin(CredentialVaultPlugin.class);
         super.onCreate(savedInstanceState);
+        getWindow().getDecorView().setBackgroundColor(Color.rgb(36, 20, 82));
         getWindow().getDecorView().setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
         WebView webView = getBridge().getWebView();
         if (webView != null) {
+            webView.setBackgroundColor(Color.rgb(36, 20, 82));
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
         }
     }
