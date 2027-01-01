@@ -1500,29 +1500,44 @@ const am=window.languageText.am||(window.languageText.am={});
 })();
 </script>
 
-<style>
-#ethiPullRefreshNotice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#172744;color:#fff;border:1px solid #8c6bff;border-radius:24px;padding:10px 17px;font:700 13px system-ui;box-shadow:0 5px 22px #0008;display:none;pointer-events:none}
-#ethiPullRefreshNotice.show{display:block}
-</style>
-<div id="ethiPullRefreshNotice" role="status" aria-live="polite">Refreshing Ethi-Bingo…</div>
 <script>
+/* ETHIBINGO_BALANCE_ONLY_PULL_REFRESH_V1: refresh wallet balance without reloading or changing screens. */
 (function(){
- let startX=0,startY=0,lastY=0,tracking=false,refreshing=false;
- const notice=document.getElementById('ethiPullRefreshNotice');
+ let startX=0,startY=0,tracking=false,refreshing=false;
  const threshold=125;
+ async function refreshBalanceOnly(){
+  if(refreshing)return;
+  refreshing=true;
+  try{
+   const client=window.ethiBingoSupabase;
+   if(!client)throw new Error('Account service is unavailable.');
+   const {data:authData,error:authError}=await client.auth.getUser();
+   if(authError)throw authError;
+   if(!authData||!authData.user)throw new Error('Please log in to refresh your balance.');
+   const {data:profile,error}=await client.from('miniapp_player_profiles').select('balance').eq('user_id',authData.user.id).single();
+   if(error)throw error;
+   const latest=Number(profile&&profile.balance);
+   if(!Number.isFinite(latest))throw new Error('Balance is temporarily unavailable.');
+   balance=latest;
+   if(typeof updateBalance==='function')updateBalance();
+   if(typeof saveAppState==='function')saveAppState();
+   else if(typeof persistAppState==='function')persistAppState();
+   if(typeof toast==='function')toast('Balance updated: ETB '+latest.toFixed(2));
+  }catch(err){
+   if(typeof toast==='function')toast(err&&err.message?err.message:'Could not refresh balance. Please try again.');
+   else console.error('Balance refresh failed:',err);
+  }finally{refreshing=false;}
+ }
  document.addEventListener('touchstart',function(e){
   if(refreshing||!e.touches||e.touches.length!==1)return;
-  startX=e.touches[0].clientX;startY=e.touches[0].clientY;lastY=startY;tracking=true;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;
  },{passive:true,capture:true});
  document.addEventListener('touchmove',function(e){
   if(!tracking||!e.touches||e.touches.length!==1)return;
-  lastY=e.touches[0].clientY;
-  if(lastY-startY>threshold && Math.abs(e.touches[0].clientX-startX)<85){
-   tracking=false;refreshing=true;
-   notice.classList.add('show');
-   const next=new URL(window.location.href);
-   next.searchParams.set('_refresh',String(Date.now()));
-   window.location.replace(next.toString());
+  const y=e.touches[0].clientY,x=e.touches[0].clientX;
+  if(y-startY>threshold&&Math.abs(x-startX)<85){
+   tracking=false;
+   refreshBalanceOnly();
   }
  },{passive:true,capture:true});
  document.addEventListener('touchend',function(){tracking=false;},{passive:true,capture:true});
