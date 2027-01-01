@@ -1,0 +1,9 @@
+{
+  "appId": "com.ethibingo.game",
+  "appName": "Ethi-Bingo",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
