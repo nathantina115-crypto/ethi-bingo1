@@ -160,6 +160,11 @@ Deno.serve(async (req) => {
       default: return reply({ error: "Unknown action" }, 400);
     }
     if (result.error) return reply({ error: result.error.message }, 400);
+    // The database may discover that a waiting room has already started while
+    // processing join. Preserve the spectator flag at the API response level.
+    if (action === "join" && result.data?.spectator) {
+      return reply({ success: true, spectator: true, state: result.data });
+    }
     return reply({ success: true, state: result.data });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Server error" }, 500);
