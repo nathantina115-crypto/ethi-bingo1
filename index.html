@@ -491,15 +491,29 @@ async function launchSelectedCard(){
 }
 function renderCard(){$('myCard').innerHTML='';playerCards.forEach((pc,index)=>{const wrap=document.createElement('div');wrap.className='player-card';const title=document.createElement('div');title.className='player-card-title';title.innerHTML='<span>Card #'+pc.number+'</span><span>'+(index+1)+' / '+playerCards.length+'</span>';wrap.append(title);const grid=document.createElement('div');grid.className='bingo-card';['B','I','N','G','O'].forEach(x=>{let h=document.createElement('span');h.className='head';h.textContent=x;grid.append(h)});pc.grid.flat().forEach(v=>{let cell=document.createElement('span');cell.textContent=v;cell.dataset.num=v;cell.dataset.card=pc.number;if(v==='FREE')cell.classList.add('free','hit');else{cell.classList.add('markable');if(!called.includes(Number(v)))cell.classList.add('unavailable');if(pc.marked.has(String(v))||(autoMarker&&called.includes(Number(v))))cell.classList.add('hit');cell.addEventListener('click',()=>{if(autoMarker)return;if(!called.includes(Number(v))){toast('You can only mark a number after it is called.');return;}if(pc.marked.has(String(v)))pc.marked.delete(String(v));else pc.marked.add(String(v));cell.classList.toggle('hit',pc.marked.has(String(v)));/* Start a short claim window as soon as this card completes a pattern. */if(cardHasBingo(pc)){if(pc.claimCallCount===null&&!pc.claimExpired)pc.claimCallCount=called.length;}else{pc.claimCallCount=null;pc.claimExpired=false;}});}grid.append(cell)});wrap.append(grid);const claim=document.createElement('button');claim.className='bingo-claim'+(autoMarker?' hidden':'');claim.textContent='BINGO!';claim.addEventListener('click',()=>{if(!cardHasBingo(pc)){toast('Not BINGO yet — check your marked numbers.');return;}if(pc.claimExpired||pc.claimCallCount===null||pc.claimCallCount!==called.length){toast('Too late! You missed the winning claim.');return;}declareBingo(pc);});wrap.append(claim);$('myCard').append(wrap)});updateMarkerControls()}
 function renderMaster(){$('masterBoard').innerHTML='';for(let n=1;n<=75;n++){let s=document.createElement('span');s.textContent=n;if(called.includes(n))s.classList.add('called');$('masterBoard').append(s)}}
-let deliverySequence=0;
-function updateBall(){$('calledCount').textContent=called.length+' / 75';renderCalledHistory();if(!called.length){$('lastBall').textContent='—';return;}const latest=called[called.length-1],sequence=++deliverySequence,tube=$('ballTube'),traveller=$('travelBall');traveller.textContent=latest;tube.classList.remove('send');void tube.offsetWidth;tube.classList.add('send');/* Reveal the called number only after its ball has travelled through the tube. */setTimeout(()=>{if(sequence===deliverySequence){$('lastBall').textContent=latest;}},850);}
+let deliverySequence=0,lastAnimatedBall=null,lastAnimatedRoomId=null,lastAnimatedCount=0,drawRequestInFlight=false;
+function updateBall(){
+ $('calledCount').textContent=called.length+' / 75';renderCalledHistory();
+ if(!called.length){$('lastBall').textContent='—';lastAnimatedBall=null;lastAnimatedCount=0;return;}
+ if(lastAnimatedRoomId!==room?.id||called.length<lastAnimatedCount)lastAnimatedBall=null;
+ lastAnimatedRoomId=room?.id??null;lastAnimatedCount=called.length;
+ const latest=called[called.length-1];
+ if(latest===lastAnimatedBall)return;
+ lastAnimatedBall=latest;
+ const sequence=++deliverySequence,tube=$('ballTube'),traveller=$('travelBall');
+ traveller.textContent=latest;tube.classList.remove('send');void tube.offsetWidth;tube.classList.add('send');
+ /* Animate only once when a genuinely new ball is added to the live draw. */
+ setTimeout(()=>{if(sequence===deliverySequence){$('lastBall').textContent=latest;}},850);
+}
 async function callBall(){
+ if(drawRequestInFlight)return;
  const client=window.ethiBingoSupabase;if(!client||!room)return;
+ drawRequestInFlight=true;
  try{
   const {data,error}=await client.functions.invoke('bingo-server',{body:{action:'tick',room_id:room.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const state=data?.state;if(!state)return;
-  called=Array.isArray(state.called_numbers)?state.called_numbers:[];
+  called=Array.isArray(state.called_numbers)?Array.from(new Set(state.called_numbers.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=75))):[];
   if(!autoMarker)playerCards.forEach(pc=>{if(pc.claimCallCount!==null&&called.length>pc.claimCallCount){pc.claimExpired=true;pc.claimCallCount=null;}});
   renderMaster();updateBall();
   playerCards.forEach(pc=>document.querySelectorAll('#myCard [data-card="'+pc.number+'"][data-num]').forEach(cell=>{
@@ -510,6 +524,7 @@ async function callBall(){
   else if(called.length>=75){history.forEach(h=>{if(h.result==='In progress')h.result='Completed'});renderHistory();$('gameStatus').textContent='COMPLETED';finishRoomGame();}
   saveCurrentRoomGame();
  }catch(err){console.error('Shared bingo tick failed:',err);toast(err?.message||'Could not sync the live game.');}
+ finally{drawRequestInFlight=false;}
 }
 function getWinningPatterns(pc){const g=pc.grid,marked=v=>v==='FREE'||pc.marked.has(String(v)),patterns=[];for(let r=0;r<5;r++){const cells=Array.from({length:5},(_,c)=>r*5+c);if(g[r].every(marked))patterns.push({name:'Horizontal Line',cells})}for(let c=0;c<5;c++){const cells=Array.from({length:5},(_,r)=>r*5+c);if(g.every(row=>marked(row[c])))patterns.push({name:'Vertical Line',cells})}const patternsToCheck=[{name:'Diagonal Line',cells:[0,6,12,18,24]},{name:'Diagonal Line',cells:[4,8,12,16,20]},{name:'4 Inner Corners',cells:[6,8,16,18]},{name:'4 Outer Corners',cells:[0,4,20,24]}];for(const pattern of patternsToCheck){if(pattern.cells.every(i=>marked(g[Math.floor(i/5)][i%5])))patterns.push(pattern)}return patterns}
 function cardHasBingo(pc){return getWinningPatterns(pc).length>0}
