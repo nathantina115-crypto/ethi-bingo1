@@ -1,9 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#0878ef"/><stop offset="1" stop-color="#03104b"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff58a"/><stop offset=".5" stop-color="#ffbd16"/><stop offset="1" stop-color="#df6900"/></linearGradient><linearGradient id="r" x2="0" y2="1"><stop stop-color="#ff786d"/><stop offset=".5" stop-color="#f21b22"/><stop offset="1" stop-color="#a90022"/></linearGradient></defs>
-<rect width="512" height="512" rx="88" fill="url(#b)"/><circle cx="256" cy="205" r="220" fill="#29bfff" opacity=".15"/>
-<g transform="rotate(-10 110 205)"><rect x="22" y="95" width="132" height="160" rx="13" fill="#fff" stroke="#e9232c" stroke-width="8"/><rect x="22" y="95" width="132" height="34" rx="9" fill="#e9232c"/><text x="88" y="120" fill="#fff" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle">BINGO</text><path d="M22 170h132M22 210h132M66 129v126M110 129v126" stroke="#18345d" stroke-width="3"/><g fill="#11234c" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle"><text x="44" y="158">7</text><text x="88" y="158">18</text><text x="132" y="158">32</text><text x="44" y="200">5</text><text x="88" y="200">21</text><text x="132" y="200">40</text></g></g>
-<g transform="rotate(10 400 205)"><rect x="358" y="95" width="132" height="160" rx="13" fill="#fff" stroke="#168b43" stroke-width="8"/><rect x="358" y="95" width="132" height="34" rx="9" fill="#168b43"/><text x="424" y="120" fill="#fff" font-family="Arial" font-weight="bold" font-size="23" text-anchor="middle">BINGO</text><path d="M358 170h132M358 210h132M402 129v126M446 129v126" stroke="#18345d" stroke-width="3"/><g fill="#11234c" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle"><text x="380" y="158">49</text><text x="424" y="158">63</text><text x="468" y="158">71</text><text x="380" y="200">58</text><text x="424" y="200">69</text><text x="468" y="200">75</text></g></g>
-<path d="M203 91l16-48 37 30 37-30 16 48Z" fill="url(#g)" stroke="#9a4c00" stroke-width="7"/><circle cx="256" cy="190" r="104" fill="url(#r)" stroke="#ffd65b" stroke-width="9"/><circle cx="256" cy="190" r="72" fill="#fff" stroke="#e5eaff" stroke-width="5"/><text x="256" y="226" font-family="Arial" font-size="112" font-weight="900" text-anchor="middle" fill="#081a58">7</text>
-<text x="256" y="342" font-family="Arial" font-size="70" font-weight="900" text-anchor="middle" fill="#ffdf00" stroke="#03164f" stroke-width="12" paint-order="stroke">Ethi-</text><text x="256" y="412" font-family="Arial" font-size="78" font-weight="900" text-anchor="middle" fill="#fff" stroke="#03164f" stroke-width="13" paint-order="stroke">Bingo</text>
-<path d="M38 437Q256 408 474 437v27Q256 438 38 464Z" fill="#078b36"/><path d="M38 446Q256 418 474 446v12Q256 447 38 458Z" fill="#f5d900"/><path d="M38 458Q256 430 474 458v12Q256 459 38 470Z" fill="#e31b2d"/><circle cx="256" cy="449" r="22" fill="#0754b8" stroke="url(#g)" stroke-width="4"/><path d="M256 434l5 11h12l-10 7 4 12-11-7-11 7 4-12-10-7h12Z" fill="none" stroke="#ffdf00" stroke-width="3"/>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#087cf5"/><stop offset="1" stop-color="#030d43"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6a0"/><stop offset=".35" stop-color="#ffc629"/><stop offset=".72" stop-color="#ed8b00"/><stop offset="1" stop-color="#9e4c00"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#146eff"/><stop offset="1" stop-color="#00164f"/></linearGradient>
+ <radialGradient id="ball" cx=".32" cy=".25"><stop stop-color="#fff"/><stop offset=".2" stop-color="#fff07a"/><stop offset=".55" stop-color="#ffc400"/><stop offset="1" stop-color="#b45a00"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="512" height="512" rx="72" fill="url(#bg)"/><rect x="9" y="9" width="494" height="494" rx="65" fill="none" stroke="url(#gold)" stroke-width="10"/>
+<path d="M30 180L256 24 482 180 482 345 256 455 30 345Z" fill="#1685ff" opacity=".14"/>
+<g transform="rotate(-9 115 240)">
+ <rect x="18" y="151" width="145" height="180" rx="12" fill="#fff" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M18 166q0-15 12-15h121q12 0 12 15v28H18Z" fill="#d71927"/>
+ <text x="90" y="184" text-anchor="middle" font-family="Arial" font-weight="900" font-size="22" fill="white">BINGO</text>
+ <path d="M18 221h145M18 248h145M18 275h145M18 302h145M47 194v137M76 194v137M105 194v137M134 194v137" stroke="#26395e" stroke-width="1.8"/>
+ <g fill="#10214b" font-family="Arial" font-size="15" font-weight="bold" text-anchor="middle"><text x="32" y="215">7</text><text x="61" y="215">18</text><text x="90" y="215">32</text><text x="119" y="215">49</text><text x="148" y="215">63</text><text x="32" y="242">12</text><text x="61" y="242">25</text><text x="90" y="242">40</text><text x="119" y="242">54</text><text x="148" y="242">67</text><text x="32" y="269">5</text><text x="61" y="269">22</text><text x="90" y="269" fill="#d99a00">★</text><text x="119" y="269">46</text><text x="148" y="269">62</text><text x="32" y="296">10</text><text x="61" y="296">27</text><text x="90" y="296">41</text><text x="119" y="296">51</text><text x="148" y="296">65</text><text x="32" y="323">3</text><text x="61" y="323">20</text><text x="90" y="323">35</text><text x="119" y="323">52</text><text x="148" y="323">66</text></g>
+</g>
+<g transform="rotate(9 397 240)">
+ <rect x="349" y="151" width="145" height="180" rx="12" fill="#fff" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M349 166q0-15 12-15h121q12 0 12 15v28H349Z" fill="#0754c9"/>
+ <text x="421" y="184" text-anchor="middle" font-family="Arial" font-weight="900" font-size="22" fill="white">BINGO</text>
+ <path d="M349 221h145M349 248h145M349 275h145M349 302h145M378 194v137M407 194v137M436 194v137M465 194v137" stroke="#26395e" stroke-width="1.8"/>
+ <g fill="#10214b" font-family="Arial" font-size="15" font-weight="bold" text-anchor="middle"><text x="363" y="215">6</text><text x="392" y="215">17</text><text x="421" y="215">31</text><text x="450" y="215">48</text><text x="479" y="215">61</text><text x="363" y="242">11</text><text x="392" y="242">26</text><text x="421" y="242">39</text><text x="450" y="242">53</text><text x="479" y="242">69</text><text x="363" y="269">8</text><text x="392" y="269">21</text><text x="421" y="269" fill="#d99a00">★</text><text x="450" y="269">47</text><text x="479" y="269">64</text><text x="363" y="296">13</text><text x="392" y="296">28</text><text x="421" y="296">42</text><text x="450" y="296">55</text><text x="479" y="296">68</text><text x="363" y="323">4</text><text x="392" y="323">19</text><text x="421" y="323">33</text><text x="450" y="323">50</text><text x="479" y="323">70</text></g>
+</g>
+<!-- crown -->
+<path d="M183 102l-16-55 48 30 41-54 41 54 48-30-16 55Z" fill="url(#gold)" stroke="#8c4c00" stroke-width="6"/>
+<path d="M195 91h122" stroke="#fff4a1" stroke-width="5"/>
+<!-- shaker body -->
+<ellipse cx="256" cy="229" rx="113" ry="112" fill="#00103d" opacity=".55" filter="url(#shadow)"/>
+<circle cx="256" cy="216" r="108" fill="url(#gold)" stroke="#ffe68b" stroke-width="7"/>
+<circle cx="256" cy="216" r="94" fill="url(#blue)" stroke="#a75b00" stroke-width="5"/>
+<g stroke="url(#gold)" stroke-width="9" fill="none">
+ <ellipse cx="256" cy="216" rx="88" ry="34"/><ellipse cx="256" cy="216" rx="88" ry="67"/>
+ <path d="M183 142Q256 216 183 290M329 142Q256 216 329 290M256 122V310"/>
+</g>
+<g stroke="#ffec9b" stroke-width="3" fill="none"><path d="M171 185Q256 153 341 185M171 247Q256 279 341 247"/></g>
+<circle cx="211" cy="185" r="27" fill="#e5252b" stroke="url(#gold)" stroke-width="4"/><text x="211" y="194" text-anchor="middle" font-family="Arial" font-weight="900" font-size="24" fill="white">18</text>
+<circle cx="299" cy="185" r="27" fill="#16b94c" stroke="url(#gold)" stroke-width="4"/><text x="299" y="194" text-anchor="middle" font-family="Arial" font-weight="900" font-size="24" fill="white">32</text>
+<circle cx="256" cy="258" r="29" fill="#ffc400" stroke="url(#gold)" stroke-width="4"/><text x="256" y="267" text-anchor="middle" font-family="Arial" font-weight="900" font-size="25" fill="#10204c">5</text>
+<circle cx="256" cy="216" r="19" fill="url(#ball)" stroke="#fff0a4" stroke-width="4"/>
+<path d="M210 318h92l20 35H190Z" fill="url(#gold)" stroke="#8b4b00" stroke-width="5"/>
+<path d="M195 352h122v13H195Z" fill="url(#gold)" stroke="#8b4b00" stroke-width="4"/>
+<!-- title banner -->
+<path d="M20 366Q256 341 492 366v91Q256 480 20 457Z" fill="url(#blue)" stroke="url(#gold)" stroke-width="9"/>
+<text x="256" y="424" text-anchor="middle" font-family="Georgia,serif" font-size="65" font-weight="900" fill="#ffd52b" stroke="#4a2100" stroke-width="7" paint-order="stroke">Ethi-Bingo</text>
+<path d="M45 466Q256 438 467 466" fill="none" stroke="#0eaa45" stroke-width="13"/><path d="M45 477Q256 449 467 477" fill="none" stroke="#ffe000" stroke-width="11"/><path d="M45 488Q256 460 467 488" fill="none" stroke="#e51c2b" stroke-width="10"/>
 </svg>
