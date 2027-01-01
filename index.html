@@ -187,11 +187,11 @@ let balance=0,bonusCoins=0,totalCoinConversions=0,referralCount=0,gameCoinAwarde
 let roomCountdown=40,roomCountdownLoop=null;const closedRoomIds=new Set();
 const roomGames={};
 function saveCurrentRoomGame(){
- if(!room||!playerCards.length||$('gameStatus').textContent==='BINGO · DEMO'||$('gameStatus').textContent==='COMPLETED')return;
+ if(!room||!playerCards.length||$('gameStatus').textContent==='BINGO'||$('gameStatus').textContent==='BINGO · DEMO'||$('gameStatus').textContent==='COMPLETED')return;
  roomGames[room.id]={room:{id:room.id,name:room.name,stake:room.stake},cardNo,pendingCardNo,selectedCardNos:[...selectedCardNos],playerCards:playerCards.map(pc=>({number:pc.number,grid:pc.grid,marked:[...pc.marked],claimCallCount:pc.claimCallCount,claimExpired:pc.claimExpired})),called:[...called],autoMarker,manualMarked:[...manualMarked],gameCoinAwarded,gameStatus:$('gameStatus').textContent};
 }
 function restoreRoomGame(r){
- const g=roomGames[r.id];if(!g)return false;
+ const g=roomGames[r.id];if(!g)return false;if(g.gameStatus==='BINGO'||g.gameStatus==='COMPLETED'||g.gameStatus==='BINGO · DEMO'){delete roomGames[r.id];return false;}
  room=r;cardNo=g.cardNo??null;pendingCardNo=g.pendingCardNo??cardNo;selectedCardNos=[...(g.selectedCardNos||[])];
  playerCards=(g.playerCards||[]).map(pc=>({...pc,marked:new Set(pc.marked||[])}));card=playerCards[0]?.grid||null;
  called=[...(g.called||[])];autoMarker=g.autoMarker!==false;manualMarked=new Set(g.manualMarked||['FREE']);gameCoinAwarded=!!g.gameCoinAwarded;
