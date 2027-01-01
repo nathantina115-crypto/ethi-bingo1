@@ -45,6 +45,9 @@ jobs:
       - name: Enable Android password autofill
         run: node scripts/enable-android-autofill.js
 
+      - name: Remove native splash icon
+        run: node scripts/customize-android-splash.js
+
       - name: Generate Ethi-Bingo launcher icon
         run: |
           npm install --no-save @capacitor/assets sharp
