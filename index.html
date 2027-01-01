@@ -205,22 +205,30 @@ function showWelcomePopup(){
  const isAmharic=document.getElementById('languageSelect')?.value==='am';
  const copy=isAmharic?{
   title:'ወደ ኢትዮ-ቢንጎ እንኳን በደህና መጡ!',
-  message:'የእንኳን ደህና መጡ ሽልማቶችዎ ወደ ሂሳብዎ ተጨምረዋል።',
+  message:'የእንኳን ደህና መጡ ልዩ ሽልማትዎን ተቀብለዋል!',
   balance:'የመጀመሪያ ሂሳብ',
   coins:'የጨዋታ ሳንቲሞች',
-  enjoy:'በመጫወት ይደሰቱ! መልካም ዕድል!',
-  button:'እንጫወት'
+  enjoy:'ጨዋታውን ይደሰቱበት፤ መልካም ዕድል!',
+  button:'ጨዋታ ጀምር',
+  tag:'የአዲስ ተጫዋች ስጦታ'
  }:{
   title:'Welcome to Ethi-Bingo!',
-  message:'Your welcome rewards have been added to your account.',
+  message:'Your special welcome rewards are ready!',
   balance:'Welcome balance',
   coins:'Game coins',
-  enjoy:'Enjoy playing and good luck!',
-  button:'Let’s Play'
+  enjoy:'Have fun, play smart and good luck!',
+  button:'Let’s Play',
+  tag:'NEW PLAYER GIFT'
  };
- const overlay=document.createElement('div');overlay.className='winner-overlay';overlay.id='welcomeBonusPopup';overlay.style.zIndex='80';
- const box=document.createElement('div');box.className='winner-box';box.innerHTML='<div style="font-size:48px;margin-bottom:8px">🎉</div><h2 style="color:#f7c75c;font-size:25px">'+copy.title+'</h2><p style="color:#eaf1ff;font-size:15px;margin:12px 0 18px">'+copy.message+'</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0"><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">💵</div><strong style="display:block;color:#62e6a4;font-size:23px">ETB 10</strong><span style="color:#cbd8ef;font-size:12px">'+copy.balance+'</span></div><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">🪙</div><strong style="display:block;color:#f7c75c;font-size:23px">10</strong><span style="color:#cbd8ef;font-size:12px">'+copy.coins+'</span></div></div><p style="color:#cbd8ef;font-size:13px">'+copy.enjoy+'</p>';
- const button=document.createElement('button');button.type='button';button.className='primary';button.textContent=copy.button;button.style.cssText='width:100%;margin-top:16px;font-size:16px;padding:13px;border-radius:12px';button.addEventListener('click',()=>overlay.remove());box.appendChild(button);overlay.appendChild(box);document.body.appendChild(overlay);
+ const overlay=document.createElement('div');overlay.className='winner-overlay';overlay.id='welcomeBonusPopup';
+ overlay.style.cssText='z-index:80;background:radial-gradient(circle at 50% 5%,rgba(102,70,210,.38),transparent 42%),rgba(2,7,20,.91);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:18px;animation:welcomeFadeIn .35s ease-out';
+ const box=document.createElement('div');box.className='winner-box';
+ box.style.cssText='position:relative;overflow:hidden;width:min(430px,100%);max-height:90vh;padding:28px 22px 22px;border:1px solid rgba(255,213,105,.75);border-radius:28px;background:linear-gradient(145deg,#263d68 0%,#172746 48%,#101a31 100%);box-shadow:0 25px 90px rgba(0,0,0,.65),0 0 35px rgba(153,111,255,.22);';
+ box.innerHTML='<div style="position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#f8cf65,#9d7aff,#55d6b0,#f8cf65)"></div><div style="font-size:54px;line-height:1.2;margin:5px 0 12px;filter:drop-shadow(0 5px 12px rgba(255,190,60,.3))">🎉</div><div style="display:inline-block;padding:6px 12px;border-radius:30px;background:rgba(248,207,101,.13);border:1px solid rgba(248,207,101,.45);color:#ffdc83;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px">'+copy.tag+'</div><h2 style="color:#ffe08a;font-size:clamp(23px,6vw,29px);line-height:1.35;margin:0 0 10px;text-shadow:0 2px 15px rgba(255,207,100,.16)">'+copy.title+'</h2><p style="color:#dce8ff;font-size:14px;line-height:1.6;margin:0 auto 21px;max-width:310px">'+copy.message+'</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px"><div style="position:relative;padding:17px 9px 15px;border-radius:19px;background:linear-gradient(155deg,rgba(47,105,91,.45),rgba(11,35,42,.8));border:1px solid rgba(103,231,174,.55);box-shadow:inset 0 1px rgba(255,255,255,.08)"><div style="font-size:30px;margin-bottom:7px">💵</div><strong style="display:block;color:#79f0b2;font-size:25px;line-height:1.2">ETB 10</strong><span style="display:block;color:#d4f8e5;font-size:11px;margin-top:6px">'+copy.balance+'</span></div><div style="position:relative;padding:17px 9px 15px;border-radius:19px;background:linear-gradient(155deg,rgba(117,83,35,.42),rgba(48,32,15,.78));border:1px solid rgba(255,211,105,.58);box-shadow:inset 0 1px rgba(255,255,255,.08)"><div style="font-size:30px;margin-bottom:7px">🪙</div><strong style="display:block;color:#ffda78;font-size:25px;line-height:1.2">10</strong><span style="display:block;color:#ffedc7;font-size:11px;margin-top:6px">'+copy.coins+'</span></div></div><p style="color:#cbd9f2;font-size:13px;line-height:1.5;margin:0 0 17px">'+copy.enjoy+'</p>';
+ const button=document.createElement('button');button.type='button';button.textContent=copy.button;button.style.cssText='width:100%;margin:0;padding:15px 18px;border:0;border-radius:15px;background:linear-gradient(100deg,#f6d477,#ffb84d);color:#17233b;font-size:16px;font-weight:950;letter-spacing:.2px;box-shadow:0 8px 24px rgba(246,190,79,.27);cursor:pointer';
+ button.addEventListener('click',()=>{overlay.style.animation='welcomeFadeOut .2s ease-in forwards';setTimeout(()=>overlay.remove(),190);});
+ box.appendChild(button);overlay.appendChild(box);document.body.appendChild(overlay);
+ if(!document.getElementById('welcomePopupAnimations')){const style=document.createElement('style');style.id='welcomePopupAnimations';style.textContent='@keyframes welcomeFadeIn{from{opacity:0}to{opacity:1}}@keyframes welcomeFadeOut{to{opacity:0;transform:scale(.97)}}@keyframes welcomePop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}#welcomeBonusPopup .winner-box{animation:welcomePop .4s cubic-bezier(.2,.8,.2,1)}#welcomeBonusPopup button:active{transform:scale(.98)}';document.head.appendChild(style);}
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');const languageControl=$('languageControl');if(languageControl)languageControl.style.display=id==='home'?'flex':'none';const balanceDisplay=$('balance');if(balanceDisplay)balanceDisplay.style.display=id==='home'?'':'none';const nav=$('mainNavigation');const showMainNav=(id==='home'||id==='sectionScreen');if(nav){nav.classList.toggle('hidden',!showMainNav);if(showMainNav){nav.style.setProperty('display','grid','important');nav.style.setProperty('visibility','visible','important');nav.style.setProperty('opacity','1','important');}else{nav.style.setProperty('display','none','important');nav.style.setProperty('visibility','hidden','important');nav.style.setProperty('opacity','0','important');}}document.body.style.paddingBottom=showMainNav?'calc(72px + env(safe-area-inset-bottom))':'env(safe-area-inset-bottom)';scrollTo(0,0)}
 function updateBalance(){$('balance').textContent='ETB '+balance.toFixed(2);if($('walletBalance'))$('walletBalance').textContent='ETB '+balance.toFixed(2)}
