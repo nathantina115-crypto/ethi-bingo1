@@ -44,12 +44,12 @@ fs.writeFileSync(path.join(res, 'drawable', 'ethi_bingo_splash_transparent.xml')
 function updateLaunchTheme(filePath, android12) {
   let styles = fs.existsSync(filePath)
     ? fs.readFileSync(filePath, 'utf8')
-    : '<?xml version="1.0" encoding="utf-8"?>\\n<resources>\\n</resources>\\n';
+    : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
   if (!styles.includes('name="AppTheme.NoActionBarLaunch"')) {
     const parent = android12 ? 'Theme.SplashScreen' : 'AppTheme.NoActionBar';
-    styles = styles.replace('</resources>', '    <style name="AppTheme.NoActionBarLaunch" parent="' + parent + '">\\n    </style>\\n</resources>');
+    styles = styles.replace('</resources>', '    <style name="AppTheme.NoActionBarLaunch" parent="' + parent + '">\n    </style>\n</resources>');
   }
-  const launchStyle = /<style name="AppTheme\\.NoActionBarLaunch"[^>]*>[\\s\\S]*?<\\/style>/;
+  const launchStyle = /<style name="AppTheme\.NoActionBarLaunch"[^>]*>[\s\S]*?<\/style>/;
   const match = styles.match(launchStyle);
   if (!match) throw new Error('Could not locate launch theme in ' + filePath);
   let block = match[0];
@@ -69,10 +69,9 @@ function updateLaunchTheme(filePath, android12) {
     );
   }
   for (const [name, value] of items) {
-    const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-    const item = new RegExp('<item name="' + escaped + '">[\\s\\S]*?<\\/item>', 'g');
+    const item = new RegExp('<item name="' + name + '">[\\s\\S]*?<\\/item>', 'g');
     block = block.replace(item, '');
-    block = block.replace('</style>', '        <item name="' + name + '">' + value + '</item>\\n    </style>');
+    block = block.replace('</style>', '        <item name="' + name + '">' + value + '</item>\n    </style>');
   }
   styles = styles.replace(launchStyle, block);
   fs.writeFileSync(filePath, styles);
