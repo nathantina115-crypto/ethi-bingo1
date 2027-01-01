@@ -36,7 +36,10 @@ begin
   -- Catch up all calls whose scheduled time has passed. This means closing
   -- every player's app cannot pause or strand a live round.
   if r.status='running' and r.next_call_at is null then
-    r.next_call_at := now();
+    update public.miniapp_bingo_rooms
+      set next_call_at=now(),updated_at=now()
+      where room_id=p_room
+      returning * into r;
   end if;
 
   while r.status='running'
