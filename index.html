@@ -645,7 +645,7 @@ const popupTranslations={
 om:{
 'Card selection is closed.':'Filannaan kaardii cufameera.',
 'Card selection is closed. Wait for the next round.':'Filannaan kaardii cufameera. Marsaa itti aanu eegi.',
-'Selection time is over. You cannot select cards or enter this game now. Wait for the next 30-second round.':'Yeroon filannoo xumurameera. Amma kaardii filachuu ykn tapha kana seenuu hin dandeessu. Marsaa sekondii 30 itti aanu eegi.',
+'Selection time is over. You cannot select cards or enter this game now. Wait for the next 40-second selection window.':'Yeroon filannoo xumurameera. Amma kaardii filachuu ykn tapha kana seenuu hin dandeessu. Marsaa sekondii 30 itti aanu eegi.',
 'You can select a maximum of 10 cards.':'Kaardii hanga 10 qofa filachuu dandeessa.',
 'Not enough demo credits for another card.':'Kaardii biraa filachuuf credit yaalii gahaa hin qabdu.',
 'Card #':'Kaardii #',
@@ -670,7 +670,7 @@ om:{
 am:{
 'Card selection is closed.':'የካርድ ምርጫ ተዘግቷል።',
 'Card selection is closed. Wait for the next round.':'የካርድ ምርጫ ተዘግቷል። ቀጣዩን ዙር ይጠብቁ።',
-'Selection time is over. You cannot select cards or enter this game now. Wait for the next 30-second round.':'የምርጫ ጊዜ አልቋል። አሁን ካርድ መምረጥ ወይም ወደዚህ ጨዋታ መግባት አይችሉም። ቀጣዩን የ30 ሰከንድ ዙር ይጠብቁ።',
+'Selection time is over. You cannot select cards or enter this game now. Wait for the next 40-second selection window.':'የምርጫ ጊዜ አልቋል። አሁን ካርድ መምረጥ ወይም ወደዚህ ጨዋታ መግባት አይችሉም። ቀጣዩን የ40 ሰከንድ የምርጫ ጊዜ ይጠብቁ።',
 'You can select a maximum of 10 cards.':'ከፍተኛው 10 ካርዶችን መምረጥ ይችላሉ።',
 'Not enough demo credits for another card.':'ሌላ ካርድ ለመምረጥ በቂ የሙከራ ክሬዲት የለም።',
 'Card #':'ካርድ #',
@@ -694,7 +694,7 @@ am:{
 so:{
 'Card selection is closed.':'Doorashada kaarka waa xiran tahay.',
 'Card selection is closed. Wait for the next round.':'Doorashada kaarka waa xiran tahay. Sug wareegga xiga.',
-'Selection time is over. You cannot select cards or enter this game now. Wait for the next 30-second round.':'Waqtigii doorashadu wuu dhammaaday. Hadda ma dooran kartid kaarar mana geli kartid ciyaartan. Sug wareegga xiga ee 30 ilbiriqsi.',
+'Selection time is over. You cannot select cards or enter this game now. Wait for the next 40-second selection window.':'Waqtigii doorashadu wuu dhammaaday. Hadda ma dooran kartid kaarar mana geli kartid ciyaartan. Sug wareegga xiga ee 40 ilbiriqsi.',
 'You can select a maximum of 10 cards.':'Waxaad dooran kartaa ugu badnaan 10 kaar.',
 'Not enough demo credits for another card.':'Ma haysatid dhibco tijaabo oo kugu filan kaar kale.',
 'Card #':'Kaarka #',
@@ -718,7 +718,7 @@ so:{
 aa:{
 'Card selection is closed.':'Kaardi dooroh xirmeh.',
 'Card selection is closed. Wait for the next round.':'Kaardi dooroh xirmeh. Xigga wareeg sug.',
-'Selection time is over. You cannot select cards or enter this game now. Wait for the next 30-second round.':'Dooroh wakti elle geytimte. Toh ciyaara kaardi dooris hinnay geyaam hinnay. Xigga 30-sekondih wareeg sug.',
+'Selection time is over. You cannot select cards or enter this game now. Wait for the next 40-second selection window.':'Dooroh wakti elle geytimte. Toh ciyaara kaardi dooris hinnay geyaam hinnay. Xigga 40-sekondih wareeg sug.',
 'You can select a maximum of 10 cards.':'10 kaardi fanah doorit luk.',
 'Not enough demo credits for another card.':'Kaardi kale dooroh demo credit maqan.',
 'Card #':'Kaardi #',
@@ -1169,7 +1169,7 @@ renderRulePatterns();
      if(savedRoom)balance+=savedRoom.stake*s.selectedCardNos.length;
     }
     room=null;cardNo=null;pendingCardNo=null;selectedCardNos=[];playerCards=[];card=null;
-    called=[];timer=30;roomCountdown=40;gameCoinAwarded=false;autoMarker=true;manualMarked=new Set(['FREE']);
+    called=[];timer=40;roomCountdown=40;gameCoinAwarded=false;autoMarker=true;manualMarked=new Set(['FREE']);
     closedRoomIds.clear();Object.keys(roomGames).forEach(k=>delete roomGames[k]);
     clearInterval(timerLoop);clearInterval(drawLoop);updateBalance();renderBonus();renderHistory();renderRooms();show('home');
    }
