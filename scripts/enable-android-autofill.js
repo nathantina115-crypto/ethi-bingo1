@@ -54,20 +54,22 @@ public class MainActivity extends BridgeActivity {
             webView.setBackgroundColor(Color.rgb(36, 20, 82));
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
 
-            // Keep the native welcome visible until the HTML welcome is actually
-            // present in the WebView. This prevents a blank purple gap on slow starts.
+            // Keep the native start-app welcome visible for at least five seconds,
+            // and until the main WebView page is ready to appear underneath it.
             Handler handler = new Handler(Looper.getMainLooper());
-            Runnable[] waitForHtmlWelcome = new Runnable[1];
-            waitForHtmlWelcome[0] = () -> webView.evaluateJavascript(
-                    "(function(){var s=document.getElementById('ethiSplash');return !!(s && s.querySelector('.splash-welcome'));})()",
+            long welcomeStartedAt = android.os.SystemClock.elapsedRealtime();
+            Runnable[] finishNativeWelcome = new Runnable[1];
+            finishNativeWelcome[0] = () -> webView.evaluateJavascript(
+                    "(document.readyState === 'complete')",
                     value -> {
-                        if ("true".equals(value)) {
+                        long elapsed = android.os.SystemClock.elapsedRealtime() - welcomeStartedAt;
+                        if ("true".equals(value) && elapsed >= 5000) {
                             if (welcome.getParent() == content) content.removeView(welcome);
                         } else {
-                            handler.postDelayed(waitForHtmlWelcome[0], 100);
+                            handler.postDelayed(finishNativeWelcome[0], 100);
                         }
                     });
-            webView.post(waitForHtmlWelcome[0]);
+            webView.post(finishNativeWelcome[0]);
         }
     }
 }
