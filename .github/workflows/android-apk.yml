@@ -41,6 +41,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Generate Ethi-Bingo launcher icon
+        run: |
+          npm install --no-save @capacitor/assets sharp
+          node scripts/make-icon.js
+          npx capacitor-assets generate --android
+
       - name: Sync Android project
         run: npx cap sync android
 
