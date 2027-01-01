@@ -13,7 +13,7 @@ let colors = fs.existsSync(colorsPath)
   ? fs.readFileSync(colorsPath, 'utf8')
   : '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n';
 if (/<color name="ethi_bingo_splash_background">/.test(colors)) {
-  colors = colors.replace(/<color name="ethi_bingo_splash_background">[^<]*<\\/color>/, '<color name="ethi_bingo_splash_background">#241452</color>');
+  colors = colors.replace(/<color name="ethi_bingo_splash_background">[^<]*<\/color>/, '<color name="ethi_bingo_splash_background">#241452</color>');
 } else {
   colors = colors.replace('</resources>', '    <color name="ethi_bingo_splash_background">#241452</color>\n</resources>');
 }
@@ -48,13 +48,13 @@ let v31Styles = fs.existsSync(v31StylesPath)
 if (!v31Styles.includes('name="AppTheme.NoActionBarLaunch"')) {
   v31Styles = v31Styles.replace('</resources>', '    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n    </style>\n</resources>');
 }
-const launchStyle = /<style name="AppTheme\.NoActionBarLaunch"[^>]*>[\\s\\S]*?<\\/style>/;
+const launchStyle = /<style name="AppTheme\.NoActionBarLaunch"[^>]*>[\s\S]*?<\/style>/;
 const match = v31Styles.match(launchStyle);
 if (!match) throw new Error('Could not locate Android 12 launch theme.');
 const updatedStyle = match[0]
-  .replace(/<item name="android:windowSplashScreenBackground">[\\s\\S]*?<\\/item>/g, '')
-  .replace(/<item name="android:windowSplashScreenAnimatedIcon">[\\s\\S]*?<\\/item>/g, '')
-  .replace(/<item name="android:windowSplashScreenBrandingImage">[\\s\\S]*?<\\/item>/g, '')
+  .replace(/<item name="android:windowSplashScreenBackground">[\s\S]*?<\/item>/g, '')
+  .replace(/<item name="android:windowSplashScreenAnimatedIcon">[\s\S]*?<\/item>/g, '')
+  .replace(/<item name="android:windowSplashScreenBrandingImage">[\s\S]*?<\/item>/g, '')
   .replace('</style>', '        <item name="android:windowSplashScreenBackground">@color/ethi_bingo_splash_background</item>\n        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ethi_bingo_splash_transparent</item>\n        <item name="android:windowSplashScreenBrandingImage">@null</item>\n    </style>');
 v31Styles = v31Styles.replace(launchStyle, updatedStyle);
 fs.writeFileSync(v31StylesPath, v31Styles);
