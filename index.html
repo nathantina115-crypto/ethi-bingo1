@@ -1186,7 +1186,7 @@ renderRulePatterns();
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7tJE-2ERDdY4_pqfOxZnmg_rrC21r38';
  const gate=document.getElementById('authGate'),form=document.getElementById('authForm'),phoneInput=document.getElementById('authPhone'),passInput=document.getElementById('authPassword'),confirmWrap=document.getElementById('authConfirmWrap'),confirmInput=document.getElementById('authConfirm'),submit=document.getElementById('authSubmit'),message=document.getElementById('authMessage'),loginTab=document.getElementById('authLoginTab'),registerTab=document.getElementById('authRegisterTab');
  if(!window.supabase){message.textContent='Account service could not load. Check your internet connection and reload.';return;}
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);window.ethiBingoSupabase=client;
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,storageKey:'ethi-bingo-player-session'}});window.ethiBingoSupabase=client;
  let mode='login',entering=false;
  function setMode(next){mode=next;const reg=mode==='register';loginTab.classList.toggle('active',!reg);registerTab.classList.toggle('active',reg);confirmWrap.classList.toggle('hidden',!reg);confirmInput.required=reg;passInput.autocomplete=reg?'new-password':'current-password';submit.textContent=reg?'Create Account':'Log In';message.textContent='';}
  function normalizePhone(value){let v=value.trim().replace(/[\s()-]/g,'');if(/^\+25109\d{8}$/.test(v))v='+251'+v.slice(5);else if(/^09\d{8}$/.test(v))v='+251'+v.slice(1);else if(/^9\d{8}$/.test(v))v='+251'+v;return v;}
