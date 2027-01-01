@@ -446,13 +446,13 @@ async function openRoom(r){
  if(room&&room.id===r.id&&playerCards.length&&$('gameStatus').textContent!=='BINGO · DEMO'&&$('gameStatus').textContent!=='COMPLETED'&&$('gameStatus').textContent!=='BINGO'){$('gameRoom').textContent=room.name+' · '+playerCards.length+' card(s)';renderCard();renderMaster();renderCalledHistory();updateBall();show('game');if(!drawLoop&&called.length<75)startAutomaticDraw();toast('Returned to your live game.');return;}
  if(room&&room.id!==r.id&&playerCards.length&&$('gameStatus').textContent!=='BINGO · DEMO'&&$('gameStatus').textContent!=='COMPLETED'){saveCurrentRoomGame();clearInterval(drawLoop);drawLoop=null;}
  if(roomGames[r.id]&&restoreRoomGame(r)){toast('Returned to your previous room and live game.');return;}
- if(balance<r.stake){toast('Your balance is below this room\'s ETB '+r.stake+' card stake. Add funds first.');return;}
  const client=window.ethiBingoSupabase;if(!client){toast('Account service is unavailable. Please log in again.');return;}
  try{
   const {data,error}=await client.functions.invoke('bingo-server',{body:{action:'join',room_id:r.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   room=r;gameCoinAwarded=false;cardNo=null;pendingCardNo=null;selectedCardNos=[];selectedCardData={};playerCards=[];called=[];card=null;
   if(data?.spectator){enterSpectator(r,data.state);toast('This round has started. You can watch until the winner is verified.');return;}
+  if(balance<r.stake){toast('Your balance is below this room\'s ETB '+r.stake+' card stake. Add funds first.');return;}
   spectatorMode=false;$('spectatorNotice').classList.add('hidden');$('roomTitle').textContent=r.name+' · ETB '+r.stake+' per card';timer=selectionSecondsRemaining(data.state);show('cards');renderCards();updateSelectionSummary();startTimer();
  }catch(err){let message=err?.message||'Could not join this room. Please try again.';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)message=payload.error;}}catch{}toast(message);}
 }
