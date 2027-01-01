@@ -37,7 +37,7 @@ public class MainActivity extends BridgeActivity {
         // WebView initializes, instead of leaving a blank purple/white launch screen.
         ViewGroup content = findViewById(android.R.id.content);
         TextView welcome = new TextView(this);
-        welcome.setText("እንኳን ወደ\nኢትዮ-ቢንጎ\nበደህና መጡ!");
+        welcome.setText("እንኳን ወደ\\nኢትዮ-ቢንጎ\\nበደህና መጡ!");
         welcome.setTextColor(Color.rgb(255, 211, 105));
         welcome.setTextSize(34);
         welcome.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
