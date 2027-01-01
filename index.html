@@ -158,7 +158,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 </div>
 <div style="margin-top:14px"><label for="personalInviteLink" style="display:block;font-weight:800;font-size:13px;margin-bottom:7px">Your personal invite link</label><div style="display:flex;gap:8px;align-items:center"><input id="personalInviteLink" type="text" readonly value="Your invite link is created automatically after login." style="min-width:0;flex:1;padding:12px;border:1px solid #405578;border-radius:10px;background:#0b1220;color:white;font-size:12px"><button id="copyInviteLink" type="button" style="white-space:nowrap">Copy link</button></div><p id="inviteLinkNote" class="muted" style="font-size:11px;margin:8px 0 0">Share this link so new players can open the game with your referral code.</p></div>
 </div>
-<p class="muted" style="font-size:11px">Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.</p>
+
 </div>
 <div id="rulesTab" class="tab-panel"><div class="panel"><h3>Game Rules & Winning Patterns</h3><div class="rule-pattern"><strong>Horizontal Line</strong><small>Complete any one full row across the card. Any of the 5 rows wins.</small><div class="rule-grid" data-pattern="horizontal" aria-label="Example horizontal line"></div></div><div class="rule-pattern"><strong>Vertical Line</strong><small>Complete any one full column down the card. Any of the 5 columns wins.</small><div class="rule-grid" data-pattern="vertical" aria-label="Example vertical line"></div></div><div class="rule-pattern"><strong>Diagonal Lines</strong><small>Complete either diagonal from corner to corner.</small><div class="rule-grid" data-pattern="diagonal" aria-label="Example diagonal line"></div><div class="rule-grid" data-pattern="diagonal-reverse" aria-label="Example reverse diagonal line"></div></div><div class="rule-pattern"><strong>4 Inner Corners</strong><small>Complete the four cells surrounding the center square.</small><div class="rule-grid" data-pattern="inner" aria-label="Example four inner corners"></div></div><div class="rule-pattern"><strong>4 Outer Corners</strong><small>Complete all four corner cells at the edges of the card.</small><div class="rule-grid" data-pattern="outer" aria-label="Example four outer corners"></div></div><p class="muted" style="margin-top:12px">Complete any ONE of these patterns to win. Full House is not required.</p></div></div>
 <div id="walletTab" class="tab-panel">
@@ -172,7 +172,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 </div>
 </div>
 <div id="historyTab" class="tab-panel"><div class="panel"><h3>Game History</h3><div id="historyList" class="muted">No games played yet.</div></div></div>
-<div id="profileTab" class="tab-panel"><div class="panel"><h3>Profile</h3><div class="stat-grid"><div class="stat"><span class="muted">Player</span><strong id="authenticatedPlayer">Not logged in</strong></div><div class="stat"><span class="muted">Player ID</span><strong id="authenticatedPlayerId">—</strong></div></div><p class="muted">Your account is connected to Supabase. <button type="button" id="logoutButton" class="secondary" style="margin-top:12px">Log Out</button></p></div><div id="adminGiftPanel" class="panel hidden"><h3>Admin · Give Player Gift</h3><p class="muted">Private admin control. Gifts are credited to the selected player's balance.</p><form id="adminGiftForm"><label for="adminGiftPlayer">Player ID or registered phone</label><input id="adminGiftPlayer" type="text" autocomplete="off" placeholder="Player ID or +2519XXXXXXXX" required><label for="adminGiftAmount">Gift amount (ETB)</label><input id="adminGiftAmount" type="number" min="0.01" max="100000" step="0.01" required><label for="adminGiftNote">Note (optional)</label><input id="adminGiftNote" type="text" maxlength="200" placeholder="Admin gift"><button class="primary" type="submit">Credit Player Balance</button><p id="adminGiftMessage" class="muted" role="status"></p></form></div></div>
+<div id="profileTab" class="tab-panel"><div class="panel"><h3>Profile</h3><div class="stat-grid"><div class="stat"><span class="muted">Player</span><strong id="authenticatedPlayer">Not logged in</strong></div><div class="stat"><span class="muted">Player ID</span><strong id="authenticatedPlayerId">—</strong></div></div><p><button type="button" id="logoutButton" class="secondary" style="margin-top:12px">Log Out</button></p></div><div id="adminGiftPanel" class="panel hidden"><h3>Admin · Give Player Gift</h3><p class="muted">Private admin control. Gifts are credited to the selected player's balance.</p><form id="adminGiftForm"><label for="adminGiftPlayer">Player ID or registered phone</label><input id="adminGiftPlayer" type="text" autocomplete="off" placeholder="Player ID or +2519XXXXXXXX" required><label for="adminGiftAmount">Gift amount (ETB)</label><input id="adminGiftAmount" type="number" min="0.01" max="100000" step="0.01" required><label for="adminGiftNote">Note (optional)</label><input id="adminGiftNote" type="text" maxlength="200" placeholder="Admin gift"><button class="primary" type="submit">Credit Player Balance</button><p id="adminGiftMessage" class="muted" role="status"></p></form></div></div>
 </section>
 <section id="sectionScreen" class="screen hidden"><button class="back" id="sectionBack">← Back to Game</button><h2 id="sectionTitle"></h2><div id="sectionContent"></div></section>
 <section id="cards" class="screen hidden"><button class="back" data-back="home">← Back to rooms</button><h2 id="roomTitle">Select your card</h2><div class="panel"><div class="muted">NEXT GAME STARTS IN</div><div class="timer" id="timer">00:30</div></div><div class="prize-banner"><small>WINNER PRIZE</small><strong id="selectionPrize">ETB 0.00</strong></div><div id="cardGrid" class="card-grid"></div></section>
@@ -733,7 +733,6 @@ Object.assign(languageText.am,{
   'Profile':'መገለጫ',
   'Player':'ተጫዋች',
   'Player ID':'የተጫዋች መለያ',
-  'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
   'Log Out':'ውጣ',
   'Game History':'የጨዋታ ታሪክ',
   'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።',
@@ -783,11 +782,9 @@ Object.assign(languageText.am,{
 Object.assign(languageText.am,{
   'Not logged in':'ገና አልገቡም',
   'Player ID':'የተጫዋች መለያ',
-  'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
   'Log Out':'ውጣ',
   'Every 1,000 coins automatically adds ETB 1,000 to your game balance.':'በየ1,000 ሳንቲሞች ሲሞሉ ETB 1,000 በራስ-ሰር ወደ ጨዋታ ሂሳብዎ ይጨመራል።',
   'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
-  'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'የሙከራ ማሳያ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች ማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
   '0 coins':'0 ሳንቲሞች',
   '0 players':'0 ተጫዋቾች',
   'ETB 10 / player':'ETB 10 / ተጫዋች',
@@ -843,7 +840,6 @@ Object.assign(languageText.am,{
  'Copy link':'ሊንኩን ቅዳ',
  'Generating your link…':'ሊንክዎ በመፈጠር ላይ…',
  'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
- 'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'ለሙከራ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች የማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
  'Game Rules & Winning Patterns':'የጨዋታ ህጎች እና የማሸነፊያ ቅርጾች',
  'Horizontal Line':'አግድም መስመር',
  'Complete any one full row across the card. Any of the 5 rows wins.':'በካርዱ ላይ ከአምስቱ ረድፎች አንዱን ሙሉ ያጠናቅቁ። ከአምስቱ ረድፎች ማንኛውም ያሸንፋል።',
@@ -862,7 +858,6 @@ Object.assign(languageText.am,{
  'Player':'ተጫዋች',
  'Not logged in':'አልገቡም',
  'Player ID':'የተጫዋች መለያ',
- 'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
  'Log Out':'ውጣ',
  '← Back to Game':'← ወደ ጨዋታ ተመለስ'
 });
@@ -923,7 +918,6 @@ Object.assign(languageText.am,{
  'Complete any ONE of these patterns to win. Full House is not required.':'ለማሸነፍ ከእነዚህ ቅርጾች አንዱን ብቻ ማጠናቀቅ በቂ ነው። ሙሉ ካርድ ማስሞላት አያስፈልግም።',
  'Not logged in':'ገና አልገቡም',
  'Player ID':'የተጫዋች መለያ',
- 'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
  'Log Out':'ውጣ',
  'Demo wallet':'የሙከራ ዋሌት',
  'Preview credits only. No deposits or payouts.':'የማሳያ ክሬዲት ብቻ ነው። ገንዘብ ማስገባትም ሆነ ማውጣት አይቻልም።',
@@ -943,7 +937,6 @@ Object.assign(languageText.am,{
  'Generating your link…':'ሊንክዎ በመፍጠር ላይ…',
  'Copy link':'ሊንኩን ቅዳ',
  'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
- 'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'ለሙከራ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች የማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
  'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።'
 });
 window.languageText=languageText;
@@ -1404,7 +1397,6 @@ Object.assign(window.languageText.am,{
   'Profile':'መገለጫ',
   'Player':'ተጫዋች',
   'Player ID':'የተጫዋች መለያ',
-  'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
   'Log Out':'ውጣ',
   'Game History':'የጨዋታ ታሪክ',
   'No games played yet.':'እስካሁን ምንም ጨዋታ አልተጫወቱም።',
@@ -1463,11 +1455,9 @@ const am=window.languageText.am||(window.languageText.am={});
  Object.assign(am,{
   'Not logged in':'ገና አልገቡም',
   'Player ID':'የተጫዋች መለያ',
-  'Your account is connected to Supabase.':'መለያዎ ከSupabase ጋር ተገናኝቷል።',
   'Log Out':'ውጣ',
   'Every 1,000 coins automatically adds ETB 1,000 to your game balance.':'በየ1,000 ሳንቲሞች ሲሞሉ ETB 1,000 በራስ-ሰር ወደ ጨዋታ ሂሳብዎ ይጨመራል።',
   'Share this link so new players can open the game with your referral code.':'አዲስ ተጫዋቾች በግብዣ ኮድዎ ጨዋታውን እንዲከፍቱ ይህን ሊንክ ያጋሩ።',
-  'Demo only: coins and referral amounts are display values, not cash, withdrawable balances, or confirmed payouts.':'የሙከራ ማሳያ ብቻ፦ ሳንቲሞችና የግብዣ መጠኖች ማሳያ እሴቶች ናቸው፤ ጥሬ ገንዘብ፣ ሊወጣ የሚችል ቀሪ ሂሳብ ወይም የተረጋገጠ ክፍያ አይደሉም።',
   '0 coins':'0 ሳንቲሞች',
   '0 players':'0 ተጫዋቾች',
   'ETB 10 / player':'ETB 10 / ተጫዋች',
