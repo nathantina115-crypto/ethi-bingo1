@@ -453,7 +453,7 @@ async function openRoom(r){
   if(error)throw error;if(data?.error)throw new Error(data.error);
   room=r;gameCoinAwarded=false;cardNo=null;pendingCardNo=null;selectedCardNos=[];selectedCardData={};playerCards=[];called=[];card=null;
   $('roomTitle').textContent=`${r.name} · ETB ${r.stake} per card`;timer=roomCountdown;show('cards');renderCards();updateSelectionSummary();startTimer();
- }catch(err){toast(err?.message||'Could not join this room. Please try again.');}
+ }catch(err){let message=err?.message||'Could not join this room. Please try again.';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)message=payload.error;}}catch{}toast(message);}
 }
 function startTimer(){clearInterval(timerLoop);updateTimer();timerLoop=setInterval(()=>{if(timer>0){timer--;updateTimer()}if(timer===0){clearInterval(timerLoop);$('timer').textContent='00:00';if(selectedCardNos.length){launchSelectedCard()}else{renderCards();toast('Card selection is closed.')}}},1000)}
 function updateTimer(){$('timer').textContent='00:'+String(timer).padStart(2,'0')}
