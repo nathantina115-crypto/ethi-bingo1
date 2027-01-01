@@ -521,7 +521,7 @@ async function callBall(){
    cell.classList.toggle('unavailable',!isCalled);if(autoMarker&&isCalled){pc.marked.add(cell.dataset.num);cell.classList.add('hit');}
   }));
   if(autoMarker&&checkBingo())await declareBingo();
-  else if(called.length>=75){history.forEach(h=>{if(h.result==='In progress')h.result='Completed'});renderHistory();$('gameStatus').textContent='COMPLETED';finishRoomGame();}
+  else if(state.status==='finished'||called.length>=75){history.forEach(h=>{if(h.result==='In progress')h.result='Completed'});renderHistory();$('gameStatus').textContent='COMPLETED';finishRoomGame();}
   saveCurrentRoomGame();
  }catch(err){console.error('Shared bingo tick failed:',err);toast(err?.message||'Could not sync the live game.');}
  finally{drawRequestInFlight=false;}
