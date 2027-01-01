@@ -24,13 +24,28 @@ begin
   if r.status='waiting'
      and r.starts_at is not null
      and now() >= r.starts_at then
-    update public.miniapp_bingo_rooms
-      set status='running',
-          next_call_at=starts_at + interval '3 seconds',
-          round_id=round_id+1,
-          updated_at=now()
-      where room_id=p_room
-      returning * into r;
+    -- A countdown alone never starts a game: at least one player must have
+    -- successfully saved a card selection for the next round.
+    if exists (
+      select 1
+      from public.miniapp_bingo_card_selections
+      where room_id=p_room and round_id=r.round_id+1
+    ) then
+      update public.miniapp_bingo_rooms
+        set status='running',
+            next_call_at=starts_at + interval '3 seconds',
+            round_id=round_id+1,
+            updated_at=now()
+        where room_id=p_room
+        returning * into r;
+    else
+      -- Nobody selected a card. Keep the room open and allow a fresh 40-second
+      -- selection window when the next player enters.
+      update public.miniapp_bingo_rooms
+        set starts_at=null,next_call_at=null,updated_at=now()
+        where room_id=p_room
+        returning * into r;
+    end if;
   end if;
 
   -- Catch up all calls whose scheduled time has passed. This means closing
@@ -122,7 +137,7 @@ begin
     on conflict(room_id,user_id) do nothing;
 
   update public.miniapp_bingo_rooms
-    set starts_at=coalesce(starts_at,now()+interval '30 seconds'),
+    set starts_at=coalesce(starts_at,now()+interval '40 seconds'),
         updated_at=now()
     where room_id=p_room and status='waiting';
 
