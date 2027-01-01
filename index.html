@@ -453,7 +453,6 @@ async function openRoom(r){
   if(error)throw error;if(data?.error)throw new Error(data.error);
   room=r;gameCoinAwarded=false;cardNo=null;pendingCardNo=null;selectedCardNos=[];selectedCardData={};playerCards=[];called=[];card=null;
   if(data?.spectator){enterSpectator(r,data.state);toast('This round has started. You can watch until the winner is verified.');return;}
-  if(balance<r.stake){toast('Your balance is below this room\'s ETB '+r.stake+' card stake. Add funds first.');return;}
   spectatorMode=false;$('spectatorNotice').classList.add('hidden');$('roomTitle').textContent=r.name+' · ETB '+r.stake+' per card';timer=selectionSecondsRemaining(data.state);show('cards');renderCards();updateSelectionSummary();startTimer();
  }catch(err){let message=err?.message||'Could not join this room. Please try again.';try{const response=err?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)message=payload.error;}}catch{}toast(message);}
 }
@@ -477,7 +476,6 @@ async function selectCard(n){
  if(timer<=0){toast('Card selection is closed. Wait for the next round.');return;}
  const at=selectedCardNos.indexOf(n),wasSelected=at>=0;
  if(!wasSelected&&selectedCardNos.length>=10){toast('You can select a maximum of 10 cards.');return;}
- if(!wasSelected&&room.stake>balance){toast('Not enough wallet balance for another card.');return;}
  const oldCards=[...selectedCardNos],oldData={...selectedCardData};
  if(wasSelected){selectedCardNos.splice(at,1);delete selectedCardData[n];}
  else{selectedCardNos.push(n);selectedCardData[n]=makeCard();}
@@ -488,6 +486,7 @@ async function selectCard(n){
 async function launchSelectedCard(serverConfirmed=false){
  if(!selectedCardNos.length)return;
  if(!serverConfirmed){const client=window.ethiBingoSupabase;const {data,error}=await client.functions.invoke('bingo-server',{body:{action:'tick',room_id:room.id}});if(error||data?.error)throw new Error(data?.error||error?.message||'Could not start the round.');if(data?.state?.status!=='running')throw new Error('The server has not confirmed the game start yet.');}
+ const client=window.ethiBingoSupabase;const {data:entry,error:entryError}=await client.functions.invoke('bingo-server',{body:{action:'enter',room_id:room.id}});if(entryError||entry?.error)throw new Error(entry?.error||entryError?.message||'Could not join the live game.');if(Number.isFinite(Number(entry?.state?.balance))){balance=Number(entry.state.balance);updateBalance();}
  updatePrizeDisplays();closedRoomIds.add(room.id);renderRooms();pendingCardNo=selectedCardNos[0];cardNo=pendingCardNo;
  playerCards=selectedCardNos.map(number=>({number,grid:selectedCardData[number]||makeCard(),marked:new Set(['FREE']),claimCallCount:null,claimExpired:false}));
  card=playerCards[0].grid;playerCards.forEach(pc=>history.push({room:room.name,card:pc.number,result:'In progress'}));renderHistory();
