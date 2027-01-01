@@ -202,9 +202,25 @@ const $=id=>document.getElementById(id);
 function renderRulePatterns(){document.querySelectorAll('.rule-grid').forEach(grid=>{grid.replaceChildren();const type=grid.dataset.pattern;for(let r=0;r<5;r++)for(let c=0;c<5;c++){const cell=document.createElement('span');const active=type==='horizontal'?r===2:type==='vertical'?c===2:type==='diagonal'?r===c:type==='diagonal-reverse'?r+c===4:type==='inner'?((r===1||r===3)&&(c===1||c===3)):((r===0||r===4)&&(c===0||c===4));if(active)cell.classList.add('active');grid.appendChild(cell)}})}
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function showWelcomePopup(){
+ const isAmharic=document.getElementById('languageSelect')?.value==='am';
+ const copy=isAmharic?{
+  title:'ወደ ኢትዮ-ቢንጎ እንኳን በደህና መጡ!',
+  message:'የእንኳን ደህና መጡ ሽልማቶችዎ ወደ ሂሳብዎ ተጨምረዋል።',
+  balance:'የመጀመሪያ ሂሳብ',
+  coins:'የጨዋታ ሳንቲሞች',
+  enjoy:'በመጫወት ይደሰቱ! መልካም ዕድል!',
+  button:'እንጫወት'
+ }:{
+  title:'Welcome to Ethi-Bingo!',
+  message:'Your welcome rewards have been added to your account.',
+  balance:'Welcome balance',
+  coins:'Game coins',
+  enjoy:'Enjoy playing and good luck!',
+  button:'Let’s Play'
+ };
  const overlay=document.createElement('div');overlay.className='winner-overlay';overlay.id='welcomeBonusPopup';overlay.style.zIndex='80';
- const box=document.createElement('div');box.className='winner-box';box.innerHTML='<div style="font-size:48px;margin-bottom:8px">🎉</div><h2 style="color:#f7c75c;font-size:25px">Welcome to Ethi-Bingo!</h2><p style="color:#eaf1ff;font-size:15px;margin:12px 0 18px">Your welcome rewards have been added to your account.</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0"><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">💵</div><strong style="display:block;color:#62e6a4;font-size:23px">ETB 10</strong><span style="color:#cbd8ef;font-size:12px">Welcome balance</span></div><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">🪙</div><strong style="display:block;color:#f7c75c;font-size:23px">10 Coins</strong><span style="color:#cbd8ef;font-size:12px">Game coins</span></div></div><p style="color:#cbd8ef;font-size:13px">Enjoy playing and good luck!</p>';
- const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Let’s Play';button.style.cssText='width:100%;margin-top:16px;font-size:16px;padding:13px;border-radius:12px';button.addEventListener('click',()=>overlay.remove());box.appendChild(button);overlay.appendChild(box);document.body.appendChild(overlay);
+ const box=document.createElement('div');box.className='winner-box';box.innerHTML='<div style="font-size:48px;margin-bottom:8px">🎉</div><h2 style="color:#f7c75c;font-size:25px">'+copy.title+'</h2><p style="color:#eaf1ff;font-size:15px;margin:12px 0 18px">'+copy.message+'</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0"><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">💵</div><strong style="display:block;color:#62e6a4;font-size:23px">ETB 10</strong><span style="color:#cbd8ef;font-size:12px">'+copy.balance+'</span></div><div style="background:#0b1628;border:1px solid #526b8c;border-radius:14px;padding:16px;min-width:125px"><div style="font-size:27px">🪙</div><strong style="display:block;color:#f7c75c;font-size:23px">10</strong><span style="color:#cbd8ef;font-size:12px">'+copy.coins+'</span></div></div><p style="color:#cbd8ef;font-size:13px">'+copy.enjoy+'</p>';
+ const button=document.createElement('button');button.type='button';button.className='primary';button.textContent=copy.button;button.style.cssText='width:100%;margin-top:16px;font-size:16px;padding:13px;border-radius:12px';button.addEventListener('click',()=>overlay.remove());box.appendChild(button);overlay.appendChild(box);document.body.appendChild(overlay);
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');const languageControl=$('languageControl');if(languageControl)languageControl.style.display=id==='home'?'flex':'none';const balanceDisplay=$('balance');if(balanceDisplay)balanceDisplay.style.display=id==='home'?'':'none';const nav=$('mainNavigation');const showMainNav=(id==='home'||id==='sectionScreen');if(nav){nav.classList.toggle('hidden',!showMainNav);if(showMainNav){nav.style.setProperty('display','grid','important');nav.style.setProperty('visibility','visible','important');nav.style.setProperty('opacity','1','important');}else{nav.style.setProperty('display','none','important');nav.style.setProperty('visibility','hidden','important');nav.style.setProperty('opacity','0','important');}}document.body.style.paddingBottom=showMainNav?'calc(72px + env(safe-area-inset-bottom))':'env(safe-area-inset-bottom)';scrollTo(0,0)}
 function updateBalance(){$('balance').textContent='ETB '+balance.toFixed(2);if($('walletBalance'))$('walletBalance').textContent='ETB '+balance.toFixed(2)}
