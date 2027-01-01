@@ -1499,47 +1499,32 @@ const am=window.languageText.am||(window.languageText.am={});
 </script>
 
 <script>
-/* ETHIBINGO_BALANCE_ONLY_PULL_REFRESH_V1: refresh wallet balance without reloading or changing screens. */
+/* ETHIBINGO_CHROME_STYLE_PULL_REFRESH_V2 */
 (function(){
- let startX=0,startY=0,tracking=false,refreshing=false;
- const threshold=125;
+ let sx=0,sy=0,tracking=false,refreshing=false,pull=0;
+ const threshold=82,maxPull=104;
+ const style=document.createElement('style');
+ style.textContent='#ethiPullRefresh{position:fixed;z-index:99999;top:0;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;color:#6b45c5;box-shadow:0 3px 14px #0003;display:grid;place-items:center;font:bold 27px/1 sans-serif;transform:translateY(-58px);opacity:0;pointer-events:none;will-change:transform}#ethiPullRefresh.active{opacity:1}#ethiPullRefresh.spinning span{animation:ethiPullSpin .8s linear infinite}@keyframes ethiPullSpin{to{transform:rotate(360deg)}}';
+ document.head.appendChild(style);
+ const indicator=document.createElement('div');indicator.id='ethiPullRefresh';indicator.innerHTML='<span>↻</span>';document.body.appendChild(indicator);
+ function hide(){indicator.classList.remove('active','spinning');indicator.style.transform='translateY(-58px)';indicator.style.opacity='0';}
+ function show(d){d=Math.min(maxPull,Math.max(0,d));indicator.classList.add('active');indicator.style.transform='translateY('+(-54+d*.78)+'px)';indicator.style.opacity=String(Math.min(1,d/35));}
  async function refreshBalanceOnly(){
-  if(refreshing)return;
-  refreshing=true;
+  if(refreshing)return;refreshing=true;indicator.classList.add('spinning');indicator.style.transform='translateY(12px)';
   try{
-   const client=window.ethiBingoSupabase;
-   if(!client)throw new Error('Account service is unavailable.');
-   const {data:authData,error:authError}=await client.auth.getUser();
-   if(authError)throw authError;
+   const client=window.ethiBingoSupabase;if(!client)throw new Error('Account service is unavailable.');
+   const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;
    if(!authData||!authData.user)throw new Error('Please log in to refresh your balance.');
-   const {data:profile,error}=await client.from('miniapp_player_profiles').select('balance').eq('user_id',authData.user.id).single();
-   if(error)throw error;
-   const latest=Number(profile&&profile.balance);
-   if(!Number.isFinite(latest))throw new Error('Balance is temporarily unavailable.');
-   balance=latest;
-   if(typeof updateBalance==='function')updateBalance();
-   if(typeof saveAppState==='function')saveAppState();
-   else if(typeof persistAppState==='function')persistAppState();
-   if(typeof toast==='function')toast('Balance updated: ETB '+latest.toFixed(2));
-  }catch(err){
-   if(typeof toast==='function')toast(err&&err.message?err.message:'Could not refresh balance. Please try again.');
-   else console.error('Balance refresh failed:',err);
-  }finally{refreshing=false;}
+   const {data:profile,error}=await client.from('miniapp_player_profiles').select('balance').eq('user_id',authData.user.id).single();if(error)throw error;
+   const latest=Number(profile&&profile.balance);if(!Number.isFinite(latest))throw new Error('Balance is temporarily unavailable.');
+   balance=latest;if(typeof updateBalance==='function')updateBalance();
+   if(typeof saveAppState==='function')saveAppState();else if(typeof persistAppState==='function')persistAppState();
+  }catch(err){if(typeof toast==='function')toast(err&&err.message?err.message:'Could not refresh balance. Please try again.');else console.error('Balance refresh failed:',err);}
+  finally{refreshing=false;setTimeout(hide,250);}
  }
- document.addEventListener('touchstart',function(e){
-  if(refreshing||!e.touches||e.touches.length!==1)return;
-  startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;
- },{passive:true,capture:true});
- document.addEventListener('touchmove',function(e){
-  if(!tracking||!e.touches||e.touches.length!==1)return;
-  const y=e.touches[0].clientY,x=e.touches[0].clientX;
-  if(y-startY>threshold&&Math.abs(x-startX)<85){
-   tracking=false;
-   refreshBalanceOnly();
-  }
- },{passive:true,capture:true});
- document.addEventListener('touchend',function(){tracking=false;},{passive:true,capture:true});
- document.addEventListener('touchcancel',function(){tracking=false;},{passive:true,capture:true});
-})();
-</script>
+ document.addEventListener('touchstart',e=>{if(refreshing||!e.touches||e.touches.length!==1||window.scrollY>0)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;tracking=true;pull=0;},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!tracking||refreshing||!e.touches||e.touches.length!==1)return;const y=e.touches[0].clientY,x=e.touches[0].clientX,dy=y-sy;if(dy>0&&Math.abs(x-sx)<85&&window.scrollY<=0){pull=dy;show(dy);if(dy>8)e.preventDefault();}},{passive:false,capture:true});
+ document.addEventListener('touchend',()=>{if(!tracking)return;tracking=false;if(pull>=threshold)refreshBalanceOnly();else hide();pull=0;},{passive:true,capture:true});
+ document.addEventListener('touchcancel',()=>{tracking=false;pull=0;if(!refreshing)hide();},{passive:true,capture:true});
+})();</script>
 </body></html>
