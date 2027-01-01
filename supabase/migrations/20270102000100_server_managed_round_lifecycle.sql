@@ -26,7 +26,7 @@ begin
      and now() >= r.starts_at then
     update public.miniapp_bingo_rooms
       set status='running',
-          next_call_at=starts_at,
+          next_call_at=starts_at + interval '3 seconds',
           round_id=round_id+1,
           updated_at=now()
       where room_id=p_room
@@ -130,8 +130,8 @@ begin
 end;
 $$;
 
--- Run the room engine once per minute even when no players have the app open.
--- Tick catches up elapsed 4-second calls, so the game clock remains server-owned.
+-- Run the room engine every 4 seconds even when no players have the app open.
+-- The first call is scheduled 3 seconds after round start; subsequent calls are 4 seconds apart.
 create extension if not exists pg_cron with schema pg_catalog;
 
 create or replace function public.miniapp_bingo_advance_all()
@@ -149,6 +149,8 @@ end;
 $$;
 
 revoke all on function public.miniapp_bingo_advance_all() from public, anon, authenticated;
+revoke all on function public.miniapp_bingo_tick(integer) from public, anon, authenticated;
+revoke all on function public.miniapp_bingo_join(integer,uuid) from public, anon, authenticated;
 grant execute on function public.miniapp_bingo_advance_all() to postgres, service_role;
 grant execute on function public.miniapp_bingo_tick(integer) to service_role;
 grant execute on function public.miniapp_bingo_join(integer,uuid) to service_role;
@@ -166,6 +168,6 @@ $$;
 
 select cron.schedule(
   'ethi-bingo-room-advance',
-  '* * * * *',
+  '4 seconds',
   'select public.miniapp_bingo_advance_all();'
 );
