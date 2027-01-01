@@ -7,7 +7,14 @@ fs.mkdirSync(javaDir, { recursive: true });
 const activity = `package com.ethibingo.game;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.graphics.Typeface;
 import android.webkit.WebView;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -25,6 +32,26 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         getWindow().getDecorView().setBackgroundColor(Color.rgb(36, 20, 82));
         getWindow().getDecorView().setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+
+        // Show the Amharic welcome message as a native Android overlay while the
+        // WebView initializes, instead of leaving a blank purple/white launch screen.
+        ViewGroup content = findViewById(android.R.id.content);
+        TextView welcome = new TextView(this);
+        welcome.setText("እንኳን ወደ\\nኢትዮ-ቢንጎ\\nበደህና መጡ!");
+        welcome.setTextColor(Color.rgb(255, 211, 105));
+        welcome.setTextSize(34);
+        welcome.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        welcome.setGravity(Gravity.CENTER);
+        welcome.setPadding(24, 24, 24, 24);
+        welcome.setBackgroundColor(Color.rgb(36, 20, 82));
+        FrameLayout.LayoutParams welcomeLayout = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER);
+        content.addView(welcome, welcomeLayout);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (welcome.getParent() == content) content.removeView(welcome);
+        }, 4000);
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.setBackgroundColor(Color.rgb(36, 20, 82));
