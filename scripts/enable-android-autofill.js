@@ -49,13 +49,25 @@ public class MainActivity extends BridgeActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 Gravity.CENTER);
         content.addView(welcome, welcomeLayout);
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (welcome.getParent() == content) content.removeView(welcome);
-        }, 4000);
         WebView webView = getBridge().getWebView();
         if (webView != null) {
             webView.setBackgroundColor(Color.rgb(36, 20, 82));
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_YES);
+
+            // Keep the native welcome visible until the HTML welcome is actually
+            // present in the WebView. This prevents a blank purple gap on slow starts.
+            Handler handler = new Handler(Looper.getMainLooper());
+            Runnable[] waitForHtmlWelcome = new Runnable[1];
+            waitForHtmlWelcome[0] = () -> webView.evaluateJavascript(
+                    "(function(){var s=document.getElementById('ethiSplash');return !!(s && s.querySelector('.splash-welcome'));})()",
+                    value -> {
+                        if ("true".equals(value)) {
+                            if (welcome.getParent() == content) content.removeView(welcome);
+                        } else {
+                            handler.postDelayed(waitForHtmlWelcome[0], 100);
+                        }
+                    });
+            webView.post(waitForHtmlWelcome[0]);
         }
     }
 }
