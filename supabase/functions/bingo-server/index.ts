@@ -152,6 +152,9 @@ Deno.serve(async (req) => {
         if (!Array.isArray(input.cards) || input.cards.length > 10) return reply({ error: "Choose up to 10 cards" }, 400);
         result = await db.rpc("miniapp_bingo_choose", { p_room: room, p_user: auth.user.id, p_cards: input.cards });
         break;
+      case "enter":
+        result = await db.rpc("miniapp_bingo_enter", { p_room: room, p_user: auth.user.id });
+        break;
       case "tick": result = await db.rpc("miniapp_bingo_tick", { p_room: room }); break;
       case "claim":
         if (!Number.isInteger(input.card_number)) return reply({ error: "A valid card number is required" }, 400);
