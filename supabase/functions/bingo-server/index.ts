@@ -139,7 +139,15 @@ Deno.serve(async (req) => {
   try {
     switch (action) {
       case "state": result = await db.rpc("miniapp_bingo_state", { p_room: room }); break;
-      case "join": result = await db.rpc("miniapp_bingo_join", { p_room: room, p_user: auth.user.id }); break;
+      case "join": {
+        const current = await db.rpc("miniapp_bingo_state", { p_room: room });
+        if (current.error) return reply({ error: current.error.message }, 400);
+        if (current.data?.status === "running") {
+          return reply({ success: true, spectator: true, state: current.data });
+        }
+        result = await db.rpc("miniapp_bingo_join", { p_room: room, p_user: auth.user.id });
+        break;
+      }
       case "choose":
         if (!Array.isArray(input.cards) || input.cards.length > 10) return reply({ error: "Choose up to 10 cards" }, 400);
         result = await db.rpc("miniapp_bingo_choose", { p_room: room, p_user: auth.user.id, p_cards: input.cards });
