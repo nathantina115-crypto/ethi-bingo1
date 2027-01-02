@@ -516,6 +516,7 @@ async function launchSelectedCard(serverConfirmed=false){
  if(!liveError&&!liveData?.error)updateRoomGameState(liveData?.state??liveData);
  updatePrizeDisplays();closedRoomIds.add(room.id);renderRooms();pendingCardNo=selectedCardNos[0];cardNo=pendingCardNo;
  playerCards=selectedCardNos.map(number=>({number,grid:selectedCardData[number]||makeCard(),marked:new Set(['FREE']),claimCallCount:null,claimExpired:false}));
+ if(!liveError&&!liveData?.error)renderOpponentCards(liveData?.state?.players??liveData?.players??[]);
  card=playerCards[0].grid;playerCards.forEach(pc=>history.push({room:room.name,card:pc.number,result:'In progress'}));renderHistory();
  called=[];autoMarker=true;manualMarked=new Set(['FREE']);$('autoMarkerToggle').checked=true;updateMarkerControls();buildShakerBalls();renderCalledHistory();clearInterval(timerLoop);clearInterval(drawLoop);
  $('gameRoom').textContent=room.name+' · '+playerCards.length+' card(s)';$('gameStatus').textContent='Live game';renderCard();renderMaster();updateBall();show('game');
