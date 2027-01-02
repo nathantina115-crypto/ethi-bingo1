@@ -1160,7 +1160,7 @@ renderRulePatterns();
     Object.keys(roomGames).forEach(k=>delete roomGames[k]);
     if(s.roomGames&&typeof s.roomGames==='object')Object.assign(roomGames,s.roomGames);
     updateBalance();renderBonus();renderHistory();renderRooms();
-    if(s.screen==='game'&&room&&playerCards.length){
+    if(s.screen==='game'&&room&&playerCards.length&&!['BINGO','COMPLETED','BINGO · DEMO'].includes(s.gameStatus||'')){
      $('gameStatus').textContent=s.gameStatus||'Live demo';
      updatePrizeDisplays();$('gameRoom').textContent=room.name+' · '+playerCards.length+' card(s)';
      $('autoMarkerToggle').checked=autoMarker;updateMarkerControls();buildShakerBalls();renderCard();renderMaster();renderCalledHistory();updateBall();show('game');
