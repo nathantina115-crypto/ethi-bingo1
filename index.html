@@ -184,7 +184,7 @@ body[data-theme="light"] .winner-card-preview span{background:#e2e8f0;color:#172
 <script>
 const rooms=[{id:1,name:'Room 1',stake:10},{id:2,name:'Room 2',stake:20},{id:3,name:'Room 3',stake:25},{id:4,name:'Room 4',stake:50},{id:5,name:'Room 5',stake:100},{id:6,name:'Room 6',stake:200},{id:7,name:'Room 7',stake:500},{id:8,name:'Room 8',stake:1000}];
 let balance=0,bonusCoins=0,totalCoinConversions=0,referralCount=0,gameCoinAwarded=false,spectatorMode=false,room=null,cardNo=null,pendingCardNo=null,selectedCardNos=[],selectedCardData={},playerCards=[],card=null,called=[],timer=40,timerLoop=null,drawLoop=null,history=[],autoMarker=true,manualMarked=new Set(['FREE']),selectionEndBusy=false;
-let roomCountdown=40,roomCountdownLoop=null,roomStatusRefreshLoop=null,roomStatusRefreshBusy=false;const closedRoomIds=new Set(),liveRoomIds=new Set();
+let roomCountdown=40,roomCountdownLoop=null,roomStatusRefreshLoop=null,roomStatusRefreshBusy=false,roomCountdownTick=null;const closedRoomIds=new Set(),liveRoomIds=new Set(),roomSelectionEnds=new Map();
 const roomGames={};
 function saveCurrentRoomGame(){
  if(!room||!playerCards.length||$('gameStatus').textContent==='BINGO'||$('gameStatus').textContent==='BINGO · DEMO'||$('gameStatus').textContent==='COMPLETED')return;
